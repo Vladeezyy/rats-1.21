@@ -10,6 +10,7 @@ import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
@@ -25,27 +26,34 @@ import java.util.function.Function;
 /**
  * The mod's render types, on 26.x render pipelines: the colored and pride glints (vanilla's glint pipeline with the
  * mod's textures), the glowing translucent layer (the energy swirl shader with translucent blending) and the Ratlantis
- * portal (the mod's own shader).
+ * portal (the mod's own shader). Glints go to the solid model phase (as vanilla's shield and armor glints), the
+ * translucent types carry OIT pipelines for "Improved Transparency".
  */
 public final class RatsRenderType {
 
 	/** The Ratlantis portal: two projected layers, assets/rats/shaders/core/rendertype_ratlantis_portal.* */
-	private static final RenderPipeline RATLANTIS_PORTAL_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+	private static final RenderPipeline.Snippet RATLANTIS_PORTAL_SNIPPET = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
 		.withBindGroupLayout(BindGroupLayouts.PROJECTION)
 		.withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
-		.withLocation(id("pipeline/ratlantis_portal"))
 		.withVertexShader(id("core/rendertype_ratlantis_portal"))
 		.withFragmentShader(id("core/rendertype_ratlantis_portal"))
 		.withShaderDefine("PORTAL_LAYERS", 5)
 		.withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER1)
-		.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
 		.withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
 		.withPrimitiveTopology(PrimitiveTopology.QUADS)
+		.buildSnippet();
+	private static final RenderPipeline RATLANTIS_PORTAL_PIPELINE = RenderPipeline.builder(RATLANTIS_PORTAL_SNIPPET)
+		.withLocation(id("pipeline/ratlantis_portal"))
+		.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
 		.withDepthStencilState(DepthStencilState.DEFAULT)
 		.build();
-	/** Vanilla's energy swirl (emissive, no shading) with translucent instead of additive blending */
-	private static final RenderPipeline GLOWING_TRANSLUCENT_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-		.withLocation(id("pipeline/glowing_translucent"))
+	/**
+	 * Every translucent render type needs these with "Improved Transparency" on (26.3 order-independent transparency),
+	 * otherwise drawing it crashes ("does not have OIT pipelines set up"); the shader handles the OIT_* defines.
+	 */
+	private static final OitPipelineSet OIT_RATLANTIS_PORTAL = OitPipelineSet.builder("rats/ratlantis_portal", RenderPipeline.builder(RATLANTIS_PORTAL_SNIPPET)).build();
+	/** Vanilla's energy swirl (emissive, no shading; its snippet is private) with translucent instead of additive blending */
+	private static final RenderPipeline.Snippet GLOWING_TRANSLUCENT_SNIPPET = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
 		.withVertexShader("core/entity")
 		.withFragmentShader("core/entity")
 		.withShaderDefine("ALPHA_CUTOUT", 0.1F)
@@ -54,12 +62,17 @@ public final class RatsRenderType {
 		.withShaderDefine("NO_CARDINAL_LIGHTING")
 		.withShaderDefine("APPLY_TEXTURE_MATRIX")
 		.withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-		.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
 		.withCull(false)
 		.withVertexBinding(0, DefaultVertexFormat.ENTITY)
 		.withPrimitiveTopology(PrimitiveTopology.QUADS)
+		.buildSnippet();
+	private static final RenderPipeline GLOWING_TRANSLUCENT_PIPELINE = RenderPipeline.builder(GLOWING_TRANSLUCENT_SNIPPET)
+		.withLocation(id("pipeline/glowing_translucent"))
+		.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
 		.withDepthStencilState(DepthStencilState.DEFAULT)
 		.build();
+	/** The same with improved transparency (as vanilla's OIT energy swirl, without OIT_ADDITIVE: blends as translucent) */
+	private static final OitPipelineSet OIT_GLOWING_TRANSLUCENT = OitPipelineSet.builder("rats/glowing_translucent", RenderPipeline.builder(GLOWING_TRANSLUCENT_SNIPPET)).build();
 
 	/** The pride glints scroll up slowly (the original's texture matrix) */
 	private static final TextureTransform RAINBOW_GLINT_TEXTURING = new TextureTransform("rats_rainbow_glint_texturing", () -> {
@@ -71,6 +84,7 @@ public final class RatsRenderType {
 	private static final RenderType RATLANTIS_PORTAL = RenderType.create("rats_ratlantis_portal", RenderSetup.builder(RATLANTIS_PORTAL_PIPELINE)
 		.withTexture("Sampler0", RatlantisPortalRenderer.PORTAL_BG)
 		.withTexture("Sampler1", RatlantisPortalRenderer.PORTAL_FG)
+		.setOitPipelines(OIT_RATLANTIS_PORTAL)
 		.createRenderSetup());
 
 	private static final RenderType ACE_GLINT = prideGlint("ace");
@@ -94,7 +108,7 @@ public final class RatsRenderType {
 	private static final RenderType GOLD_ENTITY_GLINT = entityGlint("gold");
 
 	private static final Function<Identifier, RenderType> GLOWING_TRANSLUCENT = Util.memoize(texture -> RenderType.create("rats_glowing_translucent",
-		RenderSetup.builder(GLOWING_TRANSLUCENT_PIPELINE).withTexture("Sampler0", texture).useLightmap().useOverlay().sortOnUpload().createRenderSetup()));
+		RenderSetup.builder(GLOWING_TRANSLUCENT_PIPELINE).setOitPipelines(OIT_GLOWING_TRANSLUCENT).withTexture("Sampler0", texture).useLightmap().useOverlay().sortOnUpload().createRenderSetup()));
 
 	private RatsRenderType() {
 	}
@@ -107,6 +121,7 @@ public final class RatsRenderType {
 		return RenderType.create("rats_" + name + "_glint", RenderSetup.builder(RenderPipelines.GLINT)
 			.withTexture("Sampler0", id("textures/misc/special_dyes/" + name + "_glint.png"))
 			.setTextureTransform(RAINBOW_GLINT_TEXTURING)
+			.withForcedSolidModelPhase()
 			.createRenderSetup());
 	}
 
@@ -114,6 +129,7 @@ public final class RatsRenderType {
 		return RenderType.create("rats_" + color + "_glint", RenderSetup.builder(RenderPipelines.GLINT)
 			.withTexture("Sampler0", id("textures/misc/" + color + "_glint.png"))
 			.setTextureTransform(TextureTransform.ENTITY_GLINT_TEXTURING)
+			.withForcedSolidModelPhase()
 			.createRenderSetup());
 	}
 
