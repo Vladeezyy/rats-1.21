@@ -95,14 +95,64 @@ public final class NetScene {
       case 105 -> mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
         new BlockHitResult(Vec3.atCenterOf(PLACE.below()).add(0, 0.5, 0), Direction.UP, PLACE.below(), false));
       case 125 -> check("the server confirmed the placed block", mc.level.getBlockState(PLACE).is(com.github.alexthe666.rats.registry.RatsBlockRegistry.BLOCK_OF_CHEESE.get()), mc.level.getBlockState(PLACE));
-      case 130 -> check("still connected", mc.getConnection() != null && mc.getConnection().getConnection().isConnected(), "");
-      case 135 -> {
+      case 130 -> {
+        check("still connected", mc.getConnection() != null && mc.getConnection().getConnection().isConnected(), "");
+        // CurseForge (zander123p, 13rednas): a hat and upgrades put in a rat's screen showed only after rejoining
+        int[] uuid = net.minecraft.core.UUIDUtil.uuidToIntArray(mc.player.getUUID());
+        command(mc, "summon " + RatsMod.MODID + ":tamed_rat 0.5 " + Y + " 2.5 {NoAI:1b,PersistenceRequired:1b,Owner:[I;" + uuid[0] + "," + uuid[1] + "," + uuid[2] + "," + uuid[3] + "]}");
+        command(mc, "item replace entity @s hotbar.0 with " + RatsMod.MODID + ":top_hat");
+        command(mc, "item replace entity @s hotbar.1 with " + RatsMod.MODID + ":rat_upgrade_god");
+        mc.player.getInventory().setSelectedSlot(2);
+      }
+      case 160, 210 -> {
+        var rat = rat(mc);
+        check("the owned rat is there (" + tick + ")", rat != null && rat.isOwnedBy(mc.player), rat);
+        if (rat != null) {
+          mc.gameMode.interact(mc.player, rat, new net.minecraft.world.phys.EntityHitResult(rat), InteractionHand.MAIN_HAND);
+        }
+      }
+      case 175 -> {
+        check("the rat's screen opened", mc.screen instanceof com.github.alexthe666.rats.client.gui.RatScreen, mc.screen);
+        // hotbar 0 (menu slot 33) to the head slot (1), hotbar 1 (34) to the first upgrade slot (3)
+        click(mc, 33);
+        click(mc, 1);
+        click(mc, 34);
+        click(mc, 3);
+      }
+      case 225 -> {
+        click(mc, 1);
+        click(mc, 33);
+        click(mc, 3);
+        click(mc, 34);
+      }
+      case 180, 230 -> mc.player.closeContainer();
+      case 200 -> {
+        var rat = rat(mc);
+        check("the client's rat shows the hat put in its screen", rat != null && rat.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(com.github.alexthe666.rats.registry.RatsItemRegistry.TOP_HAT.get()), rat == null ? null : rat.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD));
+        check("the client's rat has the upgrade put in its screen", rat != null && rat.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(com.github.alexthe666.rats.registry.RatsItemRegistry.RAT_UPGRADE_GOD.get()), rat == null ? null : rat.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST));
+      }
+      case 250 -> {
+        var rat = rat(mc);
+        check("the client's rat drops the hat taken out of its screen", rat != null && rat.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty(), rat == null ? null : rat.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD));
+        check("the client's rat loses the upgrade taken out of its screen", rat != null && rat.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty(), rat == null ? null : rat.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST));
+        check("the player got the hat and the upgrade back", mc.player.getInventory().getItem(0).is(com.github.alexthe666.rats.registry.RatsItemRegistry.TOP_HAT.get())
+          && mc.player.getInventory().getItem(1).is(com.github.alexthe666.rats.registry.RatsItemRegistry.RAT_UPGRADE_GOD.get()), mc.player.getInventory().getItem(0) + ", " + mc.player.getInventory().getItem(1));
+      }
+      case 260 -> {
         quitting = true;
         done(mc);
       }
       default -> {
       }
     }
+  }
+
+  private static com.github.alexthe666.rats.server.entity.rat.TamedRat rat(Minecraft mc) {
+    return mc.level.getEntitiesOfClass(com.github.alexthe666.rats.server.entity.rat.TamedRat.class, mc.player.getBoundingBox().inflate(16)).stream().findFirst().orElse(null);
+  }
+
+  private static void click(Minecraft mc, int slot) {
+    mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, slot, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, mc.player);
   }
 
   private static void done(Minecraft mc) {
