@@ -41,7 +41,7 @@ import java.util.function.Consumer;
  */
 public final class ClientScene {
   private static final String MODE = System.getProperty("rats.scene", "");
-  private static final boolean ENABLED = MODE.equals("main") || MODE.equals("perf") || MODE.equals("bugs") || MODE.equals("curdler");
+  private static final boolean ENABLED = MODE.equals("main") || MODE.equals("perf") || MODE.equals("bugs") || MODE.equals("curdler") || MODE.equals("reports");
   /** -Pscene=perf: FPS with this many mobs in view (-Drats.scene.mobs) */
   private static final int PERF_MOBS = Integer.getInteger("rats.scene.mobs", 100);
   static final String LANG = System.getProperty("rats.scene.lang", "en_us");
@@ -49,7 +49,7 @@ public final class ClientScene {
   private static final List<Pair<Integer, Consumer<Minecraft>>> STEPS = new ArrayList<>();
   private static boolean opened;
   private static int tick, checks, failures;
-  private static BlockPos stage;
+  static BlockPos stage;
 
   static void at(int t, Consumer<Minecraft> action) {
     STEPS.add(Pair.of(t, action));
@@ -91,6 +91,8 @@ public final class ClientScene {
       perfSteps();
     } else if (MODE.equals("bugs")) {
       bugSteps();
+    } else if (MODE.equals("reports")) {
+      ReportScene.steps();
     } else if (MODE.equals("curdler")) {
       // -Pscene=curdler: only the auto curdler steps of the bugs scene (a quick run)
       bugEnd(curdlerSteps(bugPad()));
@@ -174,7 +176,7 @@ public final class ClientScene {
   // cutout), the cheese staff on a chest (deposit point)
   private static final List<Integer> bugRats = new ArrayList<>();
 
-  private static com.github.alexthe666.rats.server.entity.rat.TamedRat bugRat(ServerPlayer player, double x, double y, double z, ItemStack head) {
+  static com.github.alexthe666.rats.server.entity.rat.TamedRat bugRat(ServerPlayer player, double x, double y, double z, ItemStack head) {
     var rat = com.github.alexthe666.rats.registry.RatsEntityRegistry.TAMED_RAT.get().spawn(player.level(), stage.offset((int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z)), EntitySpawnReason.COMMAND);
     rat.tame(player);
     rat.snapTo(stage.getX() + x, stage.getY() + y, stage.getZ() + z, 180, 0);
@@ -187,7 +189,7 @@ public final class ClientScene {
   }
 
   /** lookAt, flying: a creative player that touched the ground stops flying and would fall from the next view */
-  private static void bugLook(ServerPlayer player, double x, double y, double z, double tx, double ty, double tz) {
+  static void bugLook(ServerPlayer player, double x, double y, double z, double tx, double ty, double tz) {
     player.getAbilities().flying = true;
     player.onUpdateAbilities();
     lookAt(player, x, y, z, tx, ty, tz);
@@ -214,7 +216,7 @@ public final class ClientScene {
   }
 
   /** The bugs scene's pad: 30 blocks west of the main stage, a stone floor, air above; the tick after it */
-  private static int bugPad() {
+  static int bugPad() {
     int t = 40;
     // a pad of its own, 30 blocks west of the main stage: stone floor, air above
     at(t, mc -> server(mc, p -> {
@@ -606,7 +608,7 @@ public final class ClientScene {
     }
   }
 
-  private static void bugEnd(int t) {
+  static void bugEnd(int t) {
     at(t += 10, mc -> {
       mc.gui.setScreen(null);
       RatsMod.LOGGER.info("[scene] DONE " + (checks - failures) + "/" + checks + (failures == 0 ? " passed" : " (" + failures + " failed)"));
