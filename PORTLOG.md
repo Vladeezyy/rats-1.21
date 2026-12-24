@@ -664,6 +664,8 @@ ModDevGradle 2.0.151. The jars are for 26.4 only (26.4.1 is not tested).
 - The Ratlantis portal and the glowing translucent layer have one dynamic pipeline per stage of "Improved Transparency".
 - Renderers, screens, particle providers, tints and item model types are registry entries (`RegisterEvent` on NeoForge,
   `BuiltInClientRegistries` on Fabric).
+- Access widener: seven entries for members that no longer exist are gone (only `gradlew build` checks this, dev runs do
+  not).
 - NeoForge menus send their extra data from the `MenuProvider`. The Fabric milk fluid has `Fluid.Properties`.
 
 ### Bugs found and fixed
