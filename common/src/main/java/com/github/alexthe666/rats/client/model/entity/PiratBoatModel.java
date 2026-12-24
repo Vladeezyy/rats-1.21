@@ -49,8 +49,8 @@ public class PiratBoatModel extends EntityModel<PiratBoatRenderer.State> {
 	}
 
 	private static void animatePaddle(float f, int paddleIndex, ModelPart part) {
-		part.xRot = Mth.clampedLerp((-(float) Math.PI / 3F), -0.2617994F, (Mth.sin(-f) + 1.0F) / 2.0F);
-		part.yRot = Mth.clampedLerp((-(float) Math.PI / 4F), ((float) Math.PI / 4F), (Mth.sin(-f + 1.0F) + 1.0F) / 2.0F);
+		part.xRot = Mth.clampedLerp((Mth.sin(-f) + 1.0F) / 2.0F, -(float) Math.PI / 3F, -0.2617994F);
+		part.yRot = Mth.clampedLerp((Mth.sin(-f + 1.0F) + 1.0F) / 2.0F, -(float) Math.PI / 4F, (float) Math.PI / 4F);
 		if (paddleIndex == 1) {
 			part.yRot = (float) Math.PI - part.yRot;
 		}

@@ -559,6 +559,8 @@ Only on 26.x (from the port, not in the original):
   8.1.3.11 or older are saved as blue: their old color cannot be restored.
 - (t) the rat crafting table crafted from items that were already taken out (`StackedItemContents` was never cleared).
 - The table looked through every recipe of the game (26.x lists all types together) on each change of its slots.
+- 26.1 changed the argument order of `Mth.clampedLerp` to (factor, min, max), with no compile error: the radius staff's
+  slider always set the largest radius, and the paddles of the pirat boat moved wrongly.
 
 Not changed, for the record:
 - `PiratWanderGoal`: its target is always null in the original, so pirats never wander on water by themselves.
