@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-public class PartyHatItem extends Item {
+public class PartyHatItem extends Item implements net.minecraft.world.item.Equipable {
 	public PartyHatItem(Properties properties) {
 		super(properties);
 	}
@@ -25,6 +25,12 @@ public class PartyHatItem extends Item {
 	/** 1.21: the color is the dyed_color component (the item is in #minecraft:dyeable) */
 	public static int getColor(ItemStack stack) {
 		return DyedItemColor.getOrDefault(stack, 0x25C9E7);
+	}
+
+	/** Worn on the head on both loaders (the methods below are NeoForge's) */
+	@Override
+	public EquipmentSlot getEquipmentSlot() {
+		return EquipmentSlot.HEAD;
 	}
 
 	@Override

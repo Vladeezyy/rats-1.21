@@ -71,6 +71,43 @@ final class AuditTest {
       two.discard();
       return thorns;
     });
+    SelfTest.check("audit: a dispenser puts one piece of cheese into a rat trap", () -> {
+      level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+      place(level, pos, RatsBlockRegistry.RAT_TRAP.get());
+      ItemStack left = dispense(level, pos, new ItemStack(RatsItemRegistry.CHEESE.get(), 3));
+      ItemStack bait = ((com.github.alexthe666.rats.server.block.entity.RatTrapBlockEntity) level.getBlockEntity(pos)).getBait();
+      RatsMod.LOGGER.info("[Rats selftest] cheese: {} in the trap, {} left", bait, left);
+      boolean one = bait.is(RatsItemRegistry.CHEESE.get()) && bait.getCount() == 1 && left.getCount() == 2;
+      level.removeBlock(pos, false);
+      level.removeBlock(pos.below(), false);
+      return one;
+    });
+    SelfTest.check("audit: the party hat goes on the head", () ->
+      player.getEquipmentSlotForItem(new ItemStack(RatsItemRegistry.PARTY_HAT.get())) == EquipmentSlot.HEAD
+        && player.getEquipmentSlotForItem(new ItemStack(RatsItemRegistry.TOP_HAT.get())) == EquipmentSlot.HEAD);
+    SelfTest.check("audit: dispensers dye rats, shoot the mod's projectiles and drop what fits nowhere", () -> {
+      TamedRat rat = rat(level, player, pos);
+      rat.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+      rat.setNoAi(true);
+      ItemStack dyes = dispense(level, pos, new ItemStack(Items.LIME_DYE, 2));
+      boolean dyed = rat.isDyed() && rat.getDyeColor() == net.minecraft.world.item.DyeColor.LIME.getId() && dyes.getCount() == 1;
+      ItemStack essence = dispense(level, pos, new ItemStack(RatsItemRegistry.RATBOW_ESSENCE.get(), 2));
+      boolean special = rat.getDyeColor() == 100 && essence.getCount() == 1;
+      rat.discard();
+      AABB box = new AABB(pos).inflate(3);
+      boolean dropped = dispense(level, pos, new ItemStack(Items.LIME_DYE, 2)).getCount() == 1
+        && level.getEntitiesOfClass(ItemEntity.class, box, item -> item.getItem().is(Items.LIME_DYE)).size() == 1;
+      int shot = 0;
+      for (var item : List.of(RatlantisItemRegistry.CHEESE_CANNONBALL, RatsItemRegistry.RAT_CAPTURE_NET, RatsItemRegistry.PURIFYING_LIQUID, RatsItemRegistry.CRIMSON_FLUID, RatlantisItemRegistry.VIAL_OF_SENTIENCE)) {
+        boolean used = dispense(level, pos, new ItemStack(item.get())).isEmpty();
+        var projectiles = level.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class, box);
+        if (used && projectiles.size() == 1) shot++;
+        projectiles.forEach(Entity::discard);
+      }
+      level.getEntitiesOfClass(ItemEntity.class, box).forEach(Entity::discard);
+      RatsMod.LOGGER.info("[Rats selftest] dispenser: dyed {}, essence {}, dropped {}, shot {}/5", dyed, special, dropped, shot);
+      return dyed && special && dropped && shot == 5;
+    });
     SelfTest.check("audit: a rat's deposit and pickup sides are saved", () -> {
       TamedRat rat = rat(level, player, pos);
       rat.depositFacing = Direction.WEST;
@@ -369,5 +406,20 @@ final class AuditTest {
 
   private static void loadBlock(ServerLevel level, BlockEntity be, CompoundTag tag) {
     be.loadWithComponents(tag, level.registryAccess());
+  }
+
+  /** What a dispenser under the position, facing up, leaves of the stack after one shot */
+  private static ItemStack dispense(ServerLevel level, BlockPos target, ItemStack stack) {
+    BlockPos pos = target.below();
+    net.minecraft.world.level.block.state.BlockState before = level.getBlockState(pos);
+    net.minecraft.world.level.block.state.BlockState dispenser = Blocks.DISPENSER.defaultBlockState().setValue(net.minecraft.world.level.block.DispenserBlock.FACING, Direction.UP);
+    level.setBlockAndUpdate(pos, dispenser);
+    var be = (net.minecraft.world.level.block.entity.DispenserBlockEntity) level.getBlockEntity(pos);
+    be.setItem(0, stack);
+    dispenser.tick(level, pos, level.getRandom());
+    ItemStack left = be.getItem(0).copy();
+    be.clearContent();
+    level.setBlockAndUpdate(pos, before);
+    return left;
   }
 }

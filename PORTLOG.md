@@ -442,10 +442,12 @@ Lost or doubled items and data:
 - (t) a rat arrow saved in flight lost its rat; (t) the sides of a rat's deposit and pickup points were not saved.
 - (t) a capture net whose thrower had left dropped a sack every tick.
 - Traps, rat holes, chests raided by rats, the combiner and the wheel did not mark their chunk as changed.
+- (t) a dispenser gave a rat trap its own stack of cheese: a single piece vanished, a bigger stack was doubled.
 
 Behaviour:
 - (t) synesthesia gave no absorption (since 1.20.2 it is capped by an attribute that is 0 by default).
 - (t) husks and jungle skeletons rolled the archeologist hat on every load, over any helmet, also on the client.
+- (t) the party hat could not be worn on Fabric, and on 26.x on neither loader.
 - (t) dead plague beasts were never counted off (constant beast spawns); (t) the aviator hat stacked.
 - The rat wheel kept a dead or unloaded rat running; a plague doctor whose food was swapped munched for ever; the last
   entry was never picked in some random choices; ender rats could not teleport below y 0; Ratlantis ruins did not

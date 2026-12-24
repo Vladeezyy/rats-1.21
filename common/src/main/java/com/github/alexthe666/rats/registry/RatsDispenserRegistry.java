@@ -240,10 +240,9 @@ public class RatsDispenserRegistry {
 				BlockPos blockpos = source.pos().relative(direction);
 				if (level.getBlockState(blockpos).is(RatsBlockRegistry.RAT_TRAP.get())) {
 					if (level.getBlockEntity(blockpos) instanceof RatTrapBlockEntity trap && trap.getBait().isEmpty() && !level.getBlockState(blockpos).getValue(RatTrapBlock.SHUT)) {
-						trap.setBaitStack(stack);
-						trap.setChanged();
+						// one piece (the original gave the trap the dispenser's own stack: a single cheese vanished, more doubled)
+						trap.setBaitStack(stack.split(1));
 						level.sendBlockUpdated(blockpos, level.getBlockState(blockpos), level.getBlockState(blockpos), 1);
-						stack.shrink(1);
 					}
 				}
 
