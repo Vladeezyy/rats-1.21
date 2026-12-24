@@ -30,16 +30,16 @@ public class EnchanterRatUpgradeItem extends BaseRatUpgradeItem implements TickR
 		ItemStack heldItem = rat.getMainHandItem();
 		ItemStack burntItem = ItemStack.EMPTY;
 		if (heldItem.getItem() == Items.BOOK && !disenchant) {
-			burntItem = heldItem.copy();
+			burntItem = heldItem.copyWithCount(1);
 		}
 		if (heldItem.getItem() == Items.ENCHANTED_BOOK && disenchant) {
-			burntItem = new ItemStack(Items.BOOK, heldItem.getCount());
+			burntItem = new ItemStack(Items.BOOK);
 		}
 		if (heldItem.isEnchantable() && !disenchant && !heldItem.isEnchanted()) {
-			burntItem = heldItem.copy();
+			burntItem = heldItem.copyWithCount(1);
 		}
 		if (disenchant && heldItem.isEnchanted()) {
-			burntItem = heldItem.copy();
+			burntItem = heldItem.copyWithCount(1);
 			burntItem.remove(DataComponents.ENCHANTMENTS);
 		}
 		if (burntItem.isEmpty()) {

@@ -1,5 +1,9 @@
 {
   "values": [
-    "rats:plague_scythe"
+    "rats:plague_scythe",
+    "rats:ratlantis_sword",
+    "rats:pirat_cutlass",
+    "rats:ghost_pirat_cutlass",
+    "rats:feral_bagh_nakhs"
   ]
 }

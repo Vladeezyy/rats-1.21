@@ -94,12 +94,14 @@ public class RatTrapBlockEntity extends BlockEntity {
 		return this.baitStack.get(0);
 	}
 
-	private void decreaseBait() {
+	public void decreaseBait() {
 		this.baitStack.get(0).shrink(1);
+		this.setChanged();
 	}
 
 	public void setBaitStack(ItemStack stack) {
 		this.baitStack.set(0, stack);
+		this.setChanged();
 	}
 
 	// 26.x: the bait drops when the trap is removed (1.21.1: the block's onRemove)

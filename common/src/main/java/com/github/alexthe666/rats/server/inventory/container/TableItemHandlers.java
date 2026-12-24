@@ -31,6 +31,8 @@ public class TableItemHandlers {
 
 		@Override
 		public void fillStackedContents(StackedItemContents contents) {
+			// 1.21.1 cleared it too: without it the table crafted from items that were taken out
+			contents.clear();
 			for (ItemStack itemstack : this.stacks) {
 				contents.accountSimpleStack(itemstack);
 			}

@@ -68,7 +68,7 @@ public class RatCraftingTableBlock extends BaseEntityBlock {
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity entity, ItemStack stack) {
 		BlockEntity be = level.getBlockEntity(pos);
 		if (stack.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME) && be instanceof RatCraftingTableBlockEntity table) {
-			table.setCustomName(stack.getDisplayName());
+			table.setCustomName(stack.getHoverName());
 		}
 	}
 

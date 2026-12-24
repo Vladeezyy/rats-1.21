@@ -79,6 +79,7 @@ public class RatRaidChestsGoal extends RatMoveToBlockGoal {
 								}
 							}
 						}
+						feeder.setChanged();
 						this.rat.setFleePos(this.blockPos);
 					}
 				}

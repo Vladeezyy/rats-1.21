@@ -159,6 +159,12 @@ public class PlagueDoctor extends AbstractVillager implements RangedAttackMob {
 			this.setTarget(null);
 		}
 
+		// the food can be swapped for something else while it eats: the original munched on for ever
+		if (this.eating && this.getItemInHand(InteractionHand.MAIN_HAND).get(net.minecraft.core.component.DataComponents.FOOD) == null) {
+			this.eating = false;
+			this.munchCounter = 0;
+		}
+
 		if (this.eating) {
 			ItemStack stack = this.getItemInHand(InteractionHand.MAIN_HAND);
 
@@ -169,7 +175,7 @@ public class PlagueDoctor extends AbstractVillager implements RangedAttackMob {
 				this.level().broadcastEntityEvent(this, (byte) 77);
 			}
 
-			if (this.munchCounter == 10 && stack.get(net.minecraft.core.component.DataComponents.FOOD) != null) {
+			if (this.munchCounter >= 10 && stack.get(net.minecraft.core.component.DataComponents.FOOD) != null) {
 				FoodProperties food = Objects.requireNonNull(stack.get(net.minecraft.core.component.DataComponents.FOOD));
 				this.heal(food.nutrition());
 				// the food's effects (1.20.1's LivingEntity.addEatEffect)
