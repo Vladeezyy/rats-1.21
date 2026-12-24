@@ -162,7 +162,7 @@ public class PiratBoat extends Mob {
 	}
 
 	public float getRowingTime(int side, float limbSwing) {
-		return (float) Mth.clampedLerp((double) this.paddlePositions[side] - 0.39D, this.paddlePositions[side], limbSwing);
+		return Mth.clampedLerp(limbSwing, this.paddlePositions[side] - 0.39F, this.paddlePositions[side]);
 	}
 
 	@Override
