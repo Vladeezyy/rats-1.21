@@ -101,7 +101,7 @@ public class RatHoleBlock extends BaseEntityBlock {
 
 	@Override
 	public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
-		BlockEntity entity = builder.getParameter(LootContextParams.BLOCK_ENTITY);
+		BlockEntity entity = builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
 		if (entity instanceof RatHoleBlockEntity hole) {
 			return hole.getImitatedBlockState().getDrops(builder);
 		}

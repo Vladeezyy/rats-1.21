@@ -1,5 +1,6 @@
 package com.github.alexthe666.rats.server.world;
 
+import net.minecraft.util.Util;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -17,7 +18,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class RatlantisRuinFeature extends Feature<RatlantisRuinConfiguration> {
@@ -38,7 +38,8 @@ public class RatlantisRuinFeature extends Feature<RatlantisRuinConfiguration> {
 
 		//shuffle the map. This makes it so the last entries are actually used more often
 		List<Identifier> shuffledList = new ArrayList<>(config.ruins().keySet());
-		Collections.shuffle(shuffledList);
+		// with the feature's random: the same seed gives the same ruins
+		Util.shuffle(shuffledList, random);
 
 		for (Identifier entry : shuffledList) {
 			if (random.nextFloat() < config.ruins().get(entry)) {

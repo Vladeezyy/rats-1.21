@@ -72,7 +72,7 @@ public class RatEnterTrapGoal extends RatMoveToBlockGoal {
 						this.rat.spawnAtLocation((net.minecraft.server.level.ServerLevel) this.rat.level(), this.rat.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
 					}
 					this.rat.setItemInHand(InteractionHand.MAIN_HAND, duplicate);
-					trap.getBait().shrink(1);
+					trap.decreaseBait();
 					this.rat.level().sendBlockUpdated(trapPos, this.rat.level().getBlockState(trapPos), this.rat.level().getBlockState(trapPos), 3);
 					this.rat.setFleePos(this.blockPos);
 				}

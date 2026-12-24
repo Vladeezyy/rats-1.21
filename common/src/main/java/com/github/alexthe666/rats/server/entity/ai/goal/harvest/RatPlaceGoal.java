@@ -1,5 +1,7 @@
 package com.github.alexthe666.rats.server.entity.ai.goal.harvest;
 
+import net.minecraft.world.item.context.DirectionalPlaceContext;
+import net.minecraft.core.Direction;
 import com.github.alexthe666.rats.server.entity.rat.TamedRat;
 import com.github.alexthe666.rats.server.misc.RatUtils;
 import net.minecraft.core.BlockPos;
@@ -7,12 +9,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
 
@@ -56,18 +53,17 @@ public class RatPlaceGoal extends BaseRatHarvestGoal {
 				if (block.canSurvive(this.rat.level(), this.getTargetBlock()) && this.rat.level().isEmptyBlock(this.getTargetBlock().above()) && this.rat.level().getBlockState(this.getTargetBlock()).canBeReplaced()) {
 					double distance = this.rat.getRatDistanceCenterSq(this.getTargetBlock().getX(), this.getTargetBlock().getY(), this.getTargetBlock().getZ());
 					if (distance < this.rat.getRatHarvestDistance(0.0D)) {
-						ItemStack seedStack = this.rat.getItemInHand(InteractionHand.MAIN_HAND).copy();
-						seedStack.setCount(1);
-						this.rat.getItemInHand(InteractionHand.MAIN_HAND).shrink(1);
-						BlockHitResult raytrace = this.rat.level().clip(new ClipContext(new Vec3(this.getTargetBlock().getX(), this.getTargetBlock().getY(), this.getTargetBlock().getZ()), new Vec3(this.getTargetBlock().getX(), this.getTargetBlock().getY(), this.getTargetBlock().getZ()), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.rat));
-						BlockPlaceContext itemusecontext = new BlockPlaceContext(this.rat.level(), null, InteractionHand.MAIN_HAND, this.rat.getItemInHand(InteractionHand.MAIN_HAND), raytrace);
-						BlockState BlockState1 = blockItem.getBlock().getStateForPlacement(new BlockPlaceContext(itemusecontext));
-						this.rat.level().setBlockAndUpdate(this.getTargetBlock(), BlockState1);
+						// as a dispenser places blocks: with a direction but without a player. The original made a player's
+						// context without a player, and blocks that look where the player looks threw (ladders, barrels...);
+						// the block item also keeps the item's data (a shulker box's contents) and takes the item
+						if (!blockItem.place(new DirectionalPlaceContext(this.rat.level(), this.getTargetBlock(), Direction.DOWN, stack, Direction.UP)).consumesAction()) {
+							this.setTargetBlock(null);
+							this.stop();
+							return;
+						}
 						if (this.rat.isInWall()) {
 							this.rat.setPos(this.rat.getX(), this.rat.getY() + 1, this.rat.getZ());
 						}
-						SoundType placeSound = BlockState1.getSoundType();
-						this.rat.playSound(placeSound.getPlaceSound(), (placeSound.getVolume() + 1.0F) / 2.0F, placeSound.getPitch() * 0.8F);
 						this.setTargetBlock(null);
 						this.stop();
 					}

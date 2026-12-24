@@ -1,5 +1,6 @@
 package com.github.alexthe666.rats.server.message;
 
+import java.util.ArrayList;
 import net.minecraft.server.level.ServerPlayer;
 import com.github.alexthe666.rats.RatsMod;
 import dev.vladeezyy.rats.platform.PacketContext;
@@ -26,7 +27,7 @@ public record SyncRatTagPacket(int ratId, List<GlobalPos> nodes) implements Cust
 
 
 	public static SyncRatTagPacket decode(RegistryFriendlyByteBuf buf) {
-		return new SyncRatTagPacket(buf.readInt(), buf.readList(FriendlyByteBuf::readGlobalPos));
+		return new SyncRatTagPacket(buf.readInt(), buf.readCollection(FriendlyByteBuf.limitValue(ArrayList::new, 1024), FriendlyByteBuf::readGlobalPos));
 	}
 
 	public static void encode(SyncRatTagPacket packet, RegistryFriendlyByteBuf buf) {

@@ -31,8 +31,11 @@ public class RatCaptureNet extends ThrowableItemProjectile {
 
 	@Override
 	protected void onHit(HitResult result) {
+		if (this.level().isClientSide()) {
+			return;
+		}
 		ItemStack sack = new ItemStack(RatsItemRegistry.RAT_SACK.get());
-		if (!this.level().isClientSide() && this.getOwner() != null) {
+		if (this.getOwner() != null) {
 			AABB axisalignedbb = this.getBoundingBox().inflate(16);
 			List<TamedRat> list = this.level().getEntitiesOfClass(TamedRat.class, axisalignedbb);
 			int capturedRat = 0;
@@ -48,13 +51,12 @@ public class RatCaptureNet extends ThrowableItemProjectile {
 				}
 				this.playSound(SoundEvents.ITEM_PICKUP, 1, 1);
 			}
-			this.discard();
 		}
+		// also without its owner (they left): the original's net flew on and dropped a sack every tick
+		this.discard();
 		ItemEntity itemEntity = new ItemEntity(this.level(), this.getX(), this.getY(), this.getZ(), sack);
 		itemEntity.setInvulnerable(true);
-		if (!this.level().isClientSide()) {
-			this.level().addFreshEntity(itemEntity);
-		}
+		this.level().addFreshEntity(itemEntity);
 	}
 
 	@Override

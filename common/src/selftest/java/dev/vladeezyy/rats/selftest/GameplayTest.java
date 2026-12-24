@@ -511,6 +511,66 @@ final class GameplayTest {
         return text.toString();
       }
     });
+    // CurseForge report 2026-11-28: "the rats are harvesting wheat but aren't getting materials from it, and the rats set
+    // to gather refuse to work"; a harvesting rat without upgrades and a gathering rat next to broken wheat
+    SCENARIOS.add(new Scenario("a harvesting rat without upgrades brings ripe wheat into a chest", 1800) {
+      ChestBlockEntity to;
+
+      @Override
+      boolean start(ServerLevel level) {
+        for (int x = 2; x <= 4; x++) {
+          for (int z = -1; z <= 1; z++) {
+            level.setBlock(this.base.offset(x, -1, z), Blocks.FARMLAND.defaultBlockState(), Block.UPDATE_ALL);
+            level.setBlock(this.base.offset(x, 0, z), ((net.minecraft.world.level.block.CropBlock) Blocks.WHEAT).getStateForAge(7), Block.UPDATE_ALL);
+          }
+        }
+        this.to = chest(level, this.base.offset(-3, 0, 0));
+        TamedRat rat = tamedRat(level, this.base, RatCommand.HARVEST);
+        rat.setDepositPos(GlobalPos.of(level.dimension(), this.base.offset(-3, 0, 0)));
+        return true;
+      }
+
+      @Override
+      boolean done(ServerLevel level) {
+        return count(this.to, Items.WHEAT) > 0;
+      }
+
+      @Override
+      String detail(ServerLevel level) {
+        return "chest " + java.util.stream.IntStream.range(0, this.to.getContainerSize()).mapToObj(this.to::getItem).filter(s -> !s.isEmpty()).toList()
+          + ", rats: " + around(level, TamedRat.class, this.base).stream().map(r -> r.getCommand() + " hand " + r.getMainHandItem() + " at " + r.blockPosition()
+          + " working " + r.isCurrentlyWorking).toList() + ", items: " + around(level, ItemEntity.class, this.base).stream()
+          .map(i -> i.getItem() + " ground " + i.onGround() + " at " + i.blockPosition()).toList();
+      }
+    });
+    SCENARIOS.add(new Scenario("a gathering rat brings the drops of broken wheat into a chest", 1800) {
+      ChestBlockEntity to;
+
+      @Override
+      boolean start(ServerLevel level) {
+        BlockPos crop = this.base.offset(-3, 0, 2);
+        level.setBlock(crop.below(), Blocks.FARMLAND.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(crop, ((net.minecraft.world.level.block.CropBlock) Blocks.WHEAT).getStateForAge(7), Block.UPDATE_ALL);
+        level.destroyBlock(crop, true);
+        this.to = chest(level, this.base.offset(3, 0, 0));
+        TamedRat rat = tamedRat(level, this.base, RatCommand.GATHER);
+        rat.setDepositPos(GlobalPos.of(level.dimension(), this.base.offset(3, 0, 0)));
+        return true;
+      }
+
+      @Override
+      boolean done(ServerLevel level) {
+        return count(this.to, Items.WHEAT) > 0 || count(this.to, Items.WHEAT_SEEDS) > 0;
+      }
+
+      @Override
+      String detail(ServerLevel level) {
+        return "chest " + java.util.stream.IntStream.range(0, this.to.getContainerSize()).mapToObj(this.to::getItem).filter(s -> !s.isEmpty()).toList()
+          + ", rats: " + around(level, TamedRat.class, this.base).stream().map(r -> r.getCommand() + " hand " + r.getMainHandItem() + " at " + r.blockPosition()
+          + " working " + r.isCurrentlyWorking).toList() + ", items: " + around(level, ItemEntity.class, this.base).stream()
+          .map(i -> i.getItem() + " ground " + i.onGround() + " at " + i.blockPosition()).toList();
+      }
+    });
     SCENARIOS.add(new Scenario("a rat gathers items from the ground into a chest", 1800) {
       ChestBlockEntity to;
 
@@ -1526,6 +1586,42 @@ final class GameplayTest {
         @Override
         String detail(ServerLevel level) {
           return "drinks " + this.drinks + " in " + this.ticks + " ticks, invisible " + this.doctor.isInvisible() + ", effects " + this.doctor.getActiveEffects() + ", night " + level.isDarkOutside();
+        }
+      });
+    }
+    // the original placed them without a player: blocks that look at the placer's direction threw (server crash)
+    for (var placed : List.of(Items.LADDER, Items.DISPENSER, Items.OBSERVER, Items.BARREL, Items.SHULKER_BOX, Items.OAK_STAIRS)) {
+      SCENARIOS.add(new Scenario("audit: a placer rat places " + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(placed).getPath() + " with its contents", 900) {
+        TamedRat rat;
+        BlockPos target;
+
+        @Override
+        boolean start(ServerLevel level) {
+          this.target = this.base.offset(3, 0, 0);
+          level.setBlock(this.target.north(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+          this.rat = tamedRat(level, this.base, RatCommand.HARVEST);
+          this.rat.setItemSlot(EquipmentSlot.CHEST, new ItemStack(RatsItemRegistry.RAT_UPGRADE_PLACER.get()));
+          this.rat.onUpgradeChanged();
+          this.rat.setHomePoint(GlobalPos.of(level.dimension(), this.target));
+          ItemStack stack = new ItemStack(placed, placed == Items.SHULKER_BOX ? 1 : 2);
+          if (placed == Items.SHULKER_BOX) {
+            stack.set(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND, 7))));
+          }
+          this.rat.setItemInHand(InteractionHand.MAIN_HAND, stack);
+          return true;
+        }
+
+        @Override
+        boolean done(ServerLevel level) {
+          if (!level.getBlockState(this.target).is(((net.minecraft.world.item.BlockItem) placed).getBlock())) return false;
+          return placed == Items.SHULKER_BOX
+            ? level.getBlockEntity(this.target) instanceof Container box && count(box, Items.DIAMOND) == 7
+            : this.rat.getMainHandItem().getCount() == 1;
+        }
+
+        @Override
+        String detail(ServerLevel level) {
+          return "rat at " + this.rat.position().subtract(Vec3.atLowerCornerOf(this.base)) + " holds " + this.rat.getMainHandItem() + ", block " + level.getBlockState(this.target);
         }
       });
     }

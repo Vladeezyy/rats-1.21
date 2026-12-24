@@ -6,6 +6,10 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.github.alexthe666.rats.server.misc.Values;
 
+import net.minecraft.world.item.Item;
+import java.util.function.Function;
+import java.util.HashMap;
+import java.util.Map;
 import dev.vladeezyy.rats.platform.Platform;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -480,6 +484,8 @@ public class TamedRat extends InventoryRat {
 		tag.putString("SpecialDye", this.getSpecialDye());
 		this.getDepositPos().flatMap(pos -> GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, pos).resultOrPartial(RatsMod.LOGGER::error)).ifPresent(tag1 -> Values.put(tag, "DepositPos", tag1));
 		this.getPickupPos().flatMap(pos -> GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, pos).resultOrPartial(RatsMod.LOGGER::error)).ifPresent(tag1 -> Values.put(tag, "PickupPos", tag1));
+		tag.putInt("DepositFacing", this.depositFacing.ordinal());
+		tag.putInt("PickupFacing", this.pickupFacing.ordinal());
 		tag.putInt("RandomEffectCooldown", this.randomEffectCooldown);
 		if (this.transportingFluid != null) {
 			CompoundTag fluidTag = new CompoundTag();
@@ -514,10 +520,10 @@ public class TamedRat extends InventoryRat {
 			this.setPickupPos(GlobalPos.CODEC.parse(NbtOps.INSTANCE, Values.get(tag, "PickupPos")).resultOrPartial(RatsMod.LOGGER::error).orElse(null));
 		}
 		if (Values.contains(tag, "DepositFacing")) {
-			this.depositFacing = Direction.values()[tag.getIntOr("DepositFacing", 0)];
+			this.depositFacing = Direction.from3DDataValue(tag.getIntOr("DepositFacing", 0));
 		}
 		if (Values.contains(tag, "PickupFacing")) {
-			this.pickupFacing = Direction.values()[tag.getIntOr("PickupFacing", 0)];
+			this.pickupFacing = Direction.from3DDataValue(tag.getIntOr("PickupFacing", 0));
 		}
 		if (Values.contains(tag, "TransportingFluid")) {
 			CompoundTag fluidTag = Values.compound(tag, "TransportingFluid");
@@ -877,6 +883,27 @@ public class TamedRat extends InventoryRat {
 	public boolean isPickable() {
 		return !(this.getVehicle() instanceof Player);
 	}
+
+	private final Map<Item, HeldResult> heldResults = new HashMap<>(2);
+
+	private record HeldResult(ItemStack input, ItemStack result, int until) {
+	}
+
+	/**
+	 * What an upgrade makes of the stack, remembered for a second while the stack stays the same: the chef, archeologist
+	 * and ore doubling upgrades ask every tick, and each answer is a pass over all recipes of a type
+	 */
+	public ItemStack heldResult(Item upgrade, ItemStack stack, Function<ItemStack, ItemStack> recipe) {
+		HeldResult known = this.heldResults.get(upgrade);
+		if (known == null || known.until() <= this.tickCount || !ItemStack.matches(known.input(), stack)) {
+			known = new HeldResult(stack.copy(), recipe.apply(stack), this.tickCount + 20);
+			this.heldResults.put(upgrade, known);
+		}
+		return known.result().copy();
+	}
+
+	/** The upgrades inside the rat's combined upgrades, see {@link com.github.alexthe666.rats.server.misc.RatUpgradeUtils} */
+	public final com.github.alexthe666.rats.server.misc.RatUpgradeUtils.Contents[] combinedUpgrades = new com.github.alexthe666.rats.server.misc.RatUpgradeUtils.Contents[3];
 
 	public <R extends SingleItemRecipe> ItemStack getResultForRecipe(RecipeType<R> recipe, ItemStack stack) {
 		SingleRecipeInput input = new SingleRecipeInput(stack);
@@ -1285,7 +1312,7 @@ public class TamedRat extends InventoryRat {
 		if (this.level().isLoaded(blockpos)) {
 			boolean flag1 = false;
 
-			while (!flag1 && blockpos.getY() > 0) {
+			while (!flag1 && blockpos.getY() > this.level().getMinY()) {
 				BlockPos blockpos1 = blockpos.below();
 				BlockState state = this.level().getBlockState(blockpos1);
 
