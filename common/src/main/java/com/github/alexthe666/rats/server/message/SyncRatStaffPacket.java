@@ -1,5 +1,6 @@
 package com.github.alexthe666.rats.server.message;
 
+import net.minecraft.util.Mth;
 import net.minecraft.server.level.ServerPlayer;
 import com.github.alexthe666.rats.RatsMod;
 import dev.vladeezyy.rats.platform.PacketContext;
@@ -58,11 +59,11 @@ public record SyncRatStaffPacket(int entityId, long pos, int facing, int control
 						switch (packet.control) {
 							case 0 -> {//deposit
 								rat.setDepositPos(GlobalPos.of(player.level().dimension(), BlockPos.of(packet.pos())));
-								rat.depositFacing = Direction.values()[packet.facing()];
+								rat.depositFacing = Direction.from3DDataValue(packet.facing());
 							}
 							case 1 -> {//pickup
 								rat.setPickupPos(GlobalPos.of(player.level().dimension(), BlockPos.of(packet.pos())));
-								rat.pickupFacing = Direction.values()[packet.facing()];
+								rat.pickupFacing = Direction.from3DDataValue(packet.facing());
 							}
 							case 2 ->//set homepoint
 								rat.setHomePoint(GlobalPos.of(player.level().dimension(), BlockPos.of(packet.pos())));
@@ -71,7 +72,7 @@ public record SyncRatStaffPacket(int entityId, long pos, int facing, int control
 							case 4 ->//set radius home point
 								rat.setRadiusCenter(GlobalPos.of(player.level().dimension(), BlockPos.of(packet.pos())));
 							case 5 ->//set radius scale
-								rat.setRadius(packet.extraData());
+								rat.setRadius(Mth.clamp(packet.extraData(), 1, RatConfig.maxRatRadius));
 							case 6 -> {//reset radius
 								rat.setRadiusCenter(null);
 								rat.setRadius(RatConfig.defaultRatRadius);

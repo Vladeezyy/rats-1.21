@@ -170,7 +170,7 @@ public class AutoCurdlerBlockEntity extends BaseContainerBlockEntity implements 
 				if (te.canMakeCheese()) {
 					++te.cookTime;
 
-					if (te.cookTime == te.totalCookTime) {
+					if (te.cookTime >= te.totalCookTime) {
 						te.cookTime = 0;
 						te.totalCookTime = RatConfig.milkCauldronTime;
 						te.makeCheese(level);

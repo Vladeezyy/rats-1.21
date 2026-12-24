@@ -38,17 +38,13 @@ import java.util.List;
 
 public class RatArrow extends AbstractArrow {
 
-	private final ItemStack stack;
-
 	public RatArrow(EntityType<? extends AbstractArrow> type, Level level) {
 		super(type, level);
-		this.stack = new ItemStack(RatsItemRegistry.RAT_ARROW.get());
 	}
 
 	// 1.21: the bow's Power, Punch and Piercing act through the weapon the arrow remembers
 	public RatArrow(EntityType<? extends AbstractArrow> type, Level level, LivingEntity shooter, ItemStack stack, @Nullable ItemStack weapon) {
 		super(type, shooter, level, stack.copyWithCount(1), weapon);
-		this.stack = stack;
 	}
 
 	@Override
@@ -60,8 +56,10 @@ public class RatArrow extends AbstractArrow {
 		if (this.pickup == Pickup.ALLOWED) {
 			TamedRat rat = new TamedRat(RatsEntityRegistry.TAMED_RAT.get(), this.level());
 			CompoundTag ratTag = new CompoundTag();
-			if (ItemNbt.hasTag(this.stack) && !ItemNbt.view(this.stack).getCompound("Rat").isEmpty()) {
-				ratTag = ItemNbt.view(this.stack).getCompound("Rat");
+			// vanilla saves this stack with the arrow (the original's own field was not saved: an arrow in flight lost its rat)
+			ItemStack stack = this.getPickupItemStackOrigin();
+			if (ItemNbt.hasTag(stack) && !ItemNbt.view(stack).getCompound("Rat").isEmpty()) {
+				ratTag = ItemNbt.view(stack).getCompound("Rat");
 			}
 			rat.readAdditionalSaveData(ratTag);
 			if (!ratTag.getString("CustomName").isEmpty()) {

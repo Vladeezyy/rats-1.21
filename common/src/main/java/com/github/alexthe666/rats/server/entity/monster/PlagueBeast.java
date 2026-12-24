@@ -90,7 +90,7 @@ public class PlagueBeast extends FeralRatlantean {
 	@Override
 	public void remove(RemovalReason reason) {
 		if (reason.shouldDestroy()) {
-			if (this.isAlive() && this.getOwnerId() != null && this.getOwner() != null && this.getOwner() instanceof BlackDeath death && RatConfig.bdConstantBeastSpawns) {
+			if (!this.isAlive() && this.getOwnerId() != null && this.getOwner() != null && this.getOwner() instanceof BlackDeath death && RatConfig.bdConstantBeastSpawns) {
 				death.setBeastsSummoned(death.getBeastsSummoned() - 1);
 			}
 		}

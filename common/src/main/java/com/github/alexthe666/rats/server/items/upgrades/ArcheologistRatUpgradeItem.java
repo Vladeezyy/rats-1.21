@@ -21,7 +21,7 @@ public class ArcheologistRatUpgradeItem extends BaseRatUpgradeItem implements Ti
 
 	@Override
 	public boolean shouldDepositItem(TamedRat rat, ItemStack stack) {
-		return rat.getResultForRecipe(RatsRecipeRegistry.ARCHEOLOGIST.get(), stack).isEmpty();
+		return this.resultFor(rat, stack).isEmpty();
 	}
 
 	@Override
@@ -32,9 +32,13 @@ public class ArcheologistRatUpgradeItem extends BaseRatUpgradeItem implements Ti
 		}
 	}
 
+	private ItemStack resultFor(TamedRat rat, ItemStack stack) {
+		return rat.heldResult(this, stack.copyWithCount(1), one -> rat.getResultForRecipe(RatsRecipeRegistry.ARCHEOLOGIST.get(), one));
+	}
+
 	private void tryArcheology(TamedRat rat) {
 		ItemStack heldItem = rat.getMainHandItem();
-		ItemStack burntItem = rat.getResultForRecipe(RatsRecipeRegistry.ARCHEOLOGIST.get(), heldItem.copyWithCount(1));
+		ItemStack burntItem = this.resultFor(rat, heldItem);
 		if (burntItem.isEmpty()) {
 			rat.cookingProgress = 0;
 		} else {

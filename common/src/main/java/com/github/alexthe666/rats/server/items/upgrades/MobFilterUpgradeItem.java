@@ -59,7 +59,9 @@ public class MobFilterUpgradeItem extends BaseRatUpgradeItem {
 	public static void setMobs(ItemStack stack, List<String> mobs) {
 		ListTag tag = new ListTag();
 		for (String mob : mobs) {
-			if (BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(mob))) {
+			// from the client's packet: a broken id must not throw on the server
+			ResourceLocation id = ResourceLocation.tryParse(mob);
+			if (id != null && BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
 				tag.add(StringTag.valueOf(mob));
 			}
 		}

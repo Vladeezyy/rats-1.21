@@ -38,7 +38,7 @@ public final class SelfTest {
     boolean result;
     try {
       result = test.getAsBoolean();
-    } catch (RuntimeException e) {
+    } catch (RuntimeException | StackOverflowError e) {
       RatsMod.LOGGER.error(PREFIX + "exception in {}", name, e);
       result = false;
     }
@@ -71,6 +71,7 @@ public final class SelfTest {
     for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-8, -1, -8), origin.offset(8, 4, 8))) {
       level.setBlock(pos, pos.getY() == origin.getY() - 1 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
     }
+    AuditTest.forceChunks(level, at(8, 0, -54));
     player = TestHooks.fakePlayer.apply(level, TestHooks.TESTER);
     player.setPos(origin.getX() + 0.5, origin.getY(), origin.getZ() - 2.5);
     if (StressTest.enabled()) {
@@ -174,6 +175,7 @@ public final class SelfTest {
         && supports.test(net.minecraft.world.item.enchantment.Enchantments.POWER, com.github.alexthe666.rats.registry.RatlantisItemRegistry.RATLANTIS_BOW.get())
         && supports.test(net.minecraft.world.item.enchantment.Enchantments.UNBREAKING, com.github.alexthe666.rats.registry.RatlantisItemRegistry.RATLANTIS_BOW.get());
     });
+    EnchantTest.checks(server, level, player, at(0, 0, -54));
     check("Ratlantis pack is available", () -> server.getPackRepository().getAvailableIds().stream().anyMatch(id -> id.equals("ratlantis") || id.endsWith(":ratlantis") || id.endsWith("/ratlantis")));
     check("Ratlantis pack on means Ratlantis on (1.20.1 pack id)", () -> com.github.alexthe666.rats.server.events.RatlantisPack.isEnabled(server) == com.github.alexthe666.rats.RatsMod.RATLANTIS_DATAPACK_ENABLED);
     // the option makes the pack required: on in every world, existing ones too. The loaders build the pack once
@@ -369,6 +371,8 @@ public final class SelfTest {
     check("wild rat still alive after 10 ticks", () -> spawned != null && spawned.isAlive());
     check("tamed rat applied the speed boost", () -> tamed != null && tamed.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)
       > tamed.getAttributeBaseValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED));
+    // entities can be found in a chunk only some ticks after it was forced
+    AuditTest.checks(level, player, at(8, 0, -54));
     // after a few ticks: Thaumaturge builds its aspect index on the first server tick
     if (TestHooks.thaumaturge != null) {
       check("Thaumaturge: the Caseus aspect and the Rats aspects with it, no compat pack without it", () -> TestHooks.thaumaturge.test(level.getServer()));

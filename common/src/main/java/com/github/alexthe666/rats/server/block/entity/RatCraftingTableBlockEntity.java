@@ -121,7 +121,8 @@ public class RatCraftingTableBlockEntity extends BlockEntity implements MenuProv
 			} else {
 				te.cookTime = Mth.clamp(te.cookTime - 2, 0, te.totalCookTime);
 			}
-			if (te.cookTime >= te.totalCookTime) {
+			// only with a recipe and a rat: progress past the half with a faster rat and no ingredients wiped the result slot
+			if (te.cookTime >= te.totalCookTime && te.getRecipeUsed() != null && te.hasRat) {
 				te.cookTime = 0;
 				ItemStack addStack = te.recipeUsed.map(r -> r.value().assemble(te.craftingInput(), level.registryAccess())).orElse(ItemStack.EMPTY);
 				te.resultHandler.ifPresent(h -> h.setStackInSlot(0, addStack.copyWithCount(addStack.getCount() + h.getStackInSlot(0).getCount())));
@@ -144,11 +145,35 @@ public class RatCraftingTableBlockEntity extends BlockEntity implements MenuProv
 		this.checkIfRecipeIsValid(this.recipeUsed, this.itemHelper);
 	}
 
+	private List<ItemStack> matchedGrid = List.of();
+	private Object matchedWith;
+
+	/**
+	 * The recipes of the grid. The buffer and the result change many times per craft, the grid does not: all crafting
+	 * recipes are only tried again for another grid (or after a reload; always on the client, which keeps its manager)
+	 */
+	private List<RecipeHolder<CraftingRecipe>> matchingRecipes(Level level) {
+		List<ItemStack> grid = new java.util.ArrayList<>(9);
+		for (int i = 0; i < 9; i++) {
+			grid.add(this.matrixHandler.get().getStackInSlot(i));
+		}
+		boolean known = !level.isClientSide() && this.matchedWith == level.getRecipeManager();
+		for (int i = 0; known && i < 9; i++) {
+			known = ItemStack.matches(grid.get(i), this.matchedGrid.get(i));
+		}
+		if (known) {
+			return this.possibleRecipes;
+		}
+		this.matchedGrid = grid.stream().map(ItemStack::copy).toList();
+		this.matchedWith = level.getRecipeManager();
+		return grid.stream().allMatch(ItemStack::isEmpty) ? List.of() : level.getRecipeManager().getRecipesFor(RecipeType.CRAFTING, this.craftingInput(), level);
+	}
+
 	public void updateRecipe() {
 		AtomicBoolean flag = new AtomicBoolean(true);
 		if (this.getLevel() != null) {
 			this.matrixWrapper.ifPresent(w -> {
-				this.possibleRecipes = this.getLevel().getRecipeManager().getRecipesFor(RecipeType.CRAFTING, this.craftingInput(), this.getLevel());
+				this.possibleRecipes = this.matchingRecipes(this.getLevel());
 				if (this.possibleRecipes.isEmpty()) {
 					flag.set(false);
 				} else {

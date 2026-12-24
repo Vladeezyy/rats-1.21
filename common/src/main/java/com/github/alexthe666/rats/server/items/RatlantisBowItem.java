@@ -3,6 +3,7 @@ package com.github.alexthe666.rats.server.items;
 import dev.vladeezyy.rats.platform.Platform;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
+import com.github.alexthe666.rats.registry.RatsToolMaterialRegistry;
 import com.github.alexthe666.rats.server.entity.projectile.RatlantisArrow;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -38,6 +39,12 @@ public class RatlantisBowItem extends BowItem {
 			arrow.setCritArrow(true);
 		}
 		return Platform.INSTANCE.customArrow(this, arrow, ammo, weapon);
+	}
+
+	// not in the original (its bow could not be repaired): oratchalcum ingots, as for the Ratlantis tools and armor
+	@Override
+	public boolean isValidRepairItem(ItemStack toRepair, ItemStack repair) {
+		return RatsToolMaterialRegistry.RATLANTIS.getRepairIngredient().test(repair) || super.isValidRepairItem(toRepair, repair);
 	}
 
 	public static float getPowerForTime(int time) {

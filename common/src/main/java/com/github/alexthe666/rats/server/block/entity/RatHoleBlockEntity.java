@@ -63,5 +63,6 @@ public class RatHoleBlockEntity extends BlockEntity {
 	public void setImitatedBlockState(BlockState state) {
 		ItemStack stack = new ItemStack(state.getBlock(), 1);
 		this.imitationStack.set(0, stack);
+		this.setChanged();
 	}
 }

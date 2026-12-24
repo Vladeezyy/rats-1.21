@@ -58,8 +58,11 @@ public class CraftingRatUpgradeItem extends BaseRatUpgradeItem implements HoldsI
 				double d0 = rat.getRandom().nextGaussian() * 0.02D;
 				double d1 = rat.getRandom().nextGaussian() * 0.02D;
 				if (table.getCookTime() > 0) {
+					// on a change, and now and then for players who came later (the original sent it every tick)
+					if (!rat.crafting || rat.tickCount % 40 == 0) {
+						rat.level().broadcastEntityEvent(rat, (byte) 85);
+					}
 					rat.crafting = true;
-					rat.level().broadcastEntityEvent(rat, (byte) 85);
 					if (table.getRecipeUsed() != null) {
 						ItemStack stack = table.getRecipeUsed().value().getResultItem(rat.level().registryAccess());
 						if (stack.isEmpty()) {
@@ -72,7 +75,7 @@ public class CraftingRatUpgradeItem extends BaseRatUpgradeItem implements HoldsI
 					if (table.prevCookTime % 20 == 0) {
 						rat.playSound(RatsSoundRegistry.RAT_CRAFT.get(), 0.6F, 0.75F + rat.getRandom().nextFloat());
 					}
-				} else {
+				} else if (rat.crafting) {
 					rat.crafting = false;
 					rat.level().broadcastEntityEvent(rat, (byte) 86);
 				}

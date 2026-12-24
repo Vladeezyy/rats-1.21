@@ -48,6 +48,8 @@ neoForge {
             server()
             programArgument '--nogui'
             systemProperty 'rats.selftest', 'true'
+            // -Ponly=<scenario name parts>: run only the matching gameplay scenarios
+            systemProperty 'rats.selftest.only', project.findProperty('only') ?: ''
         }
         // tools/nettest.sh: a dev client joins a dev dedicated server
         netServer {

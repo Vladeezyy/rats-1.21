@@ -1,5 +1,6 @@
 package com.github.alexthe666.rats.server.entity.monster.boss;
 
+import dev.vladeezyy.rats.platform.Platform;
 import net.minecraft.world.entity.EntityDimensions;
 import com.github.alexthe666.rats.RatConfig;
 import com.github.alexthe666.rats.data.ratlantis.tags.RatlantisEntityTags;
@@ -204,7 +205,10 @@ public class NeoRatlantean extends Monster {
 				this.summonCooldown = RatConfig.neoratlanteanLightningAttackCooldown;
 				this.resetAttacks();
 			}
-			if (RatConfig.neoratlanteanThrowBlocks && this.attackSelection == 2 && this.summonCooldown == 0) {
+			if (this.attackSelection == 2 && this.summonCooldown == 0 && !(RatConfig.neoratlanteanThrowBlocks && Platform.INSTANCE.canEntityGrief(this.level(), this))) {
+				// it takes blocks out of the world: not without mob griefing
+				this.resetAttacks();
+			} else if (this.attackSelection == 2 && this.summonCooldown == 0) {
 				int searchRange = 10;
 				BlockPos ourPos = this.blockPosition();
 				List<BlockPos> listOfAll = new ArrayList<>();

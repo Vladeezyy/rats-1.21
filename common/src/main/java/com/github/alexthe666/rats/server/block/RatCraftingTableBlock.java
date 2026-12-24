@@ -43,7 +43,9 @@ public class RatCraftingTableBlock extends BaseEntityBlock {
 	@Override
 	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
 		BlockEntity be = level.getBlockEntity(pos);
-		if (be instanceof RatCraftingTableBlockEntity table) {
+		if (!state.is(newState.getBlock()) && be instanceof RatCraftingTableBlockEntity table) {
+			// the finished items too (the original lost them)
+			table.resultHandler.ifPresent(handler -> Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), handler.getStackInSlot(0)));
 			table.bufferHandler.ifPresent(handler -> {
 				for (int i = 0; i < handler.getSlots(); i++) {
 					Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), handler.getStackInSlot(i));
@@ -75,7 +77,7 @@ public class RatCraftingTableBlock extends BaseEntityBlock {
 	public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity entity, ItemStack stack) {
 		BlockEntity be = level.getBlockEntity(pos);
 		if (stack.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME) && be instanceof RatCraftingTableBlockEntity table) {
-			table.setCustomName(stack.getDisplayName());
+			table.setCustomName(stack.getHoverName());
 		}
 	}
 

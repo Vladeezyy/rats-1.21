@@ -104,7 +104,7 @@ public class RatUtils {
 		} else if (items.size() == 1) {
 			return items.get(0);
 		} else {
-			return items.get(random.nextInt(items.size() - 1));
+			return items.get(random.nextInt(items.size()));
 		}
 	}
 
@@ -121,7 +121,7 @@ public class RatUtils {
 		} else if (items.size() == 1) {
 			return items.get(0);
 		} else {
-			return items.get(random.nextInt(items.size() - 1));
+			return items.get(random.nextInt(items.size()));
 		}
 	}
 
@@ -161,9 +161,9 @@ public class RatUtils {
 		if (rat.level().getBlockState(pos).is(Blocks.WATER)) {
 			return pos;
 		} else {
-			BlockPos blockpos;
+			BlockPos blockpos = pos;
 			do {
-				blockpos = pos.below();
+				blockpos = blockpos.below();
 			} while (blockpos.getY() > rat.level().getMinBuildHeight() && rat.level().getBlockState(blockpos).is(Blocks.WATER));
 			return blockpos;
 		}

@@ -70,6 +70,7 @@ loom {
             name 'Self Test'
             source sourceSets.selftest
             vmArg '-Drats.selftest=true'
+            vmArg "-Drats.selftest.only=${project.findProperty('only') ?: ''}"
             runDir('run')
         }
         // tools/scenetest.sh LOADER=fabric

@@ -1,5 +1,6 @@
 package com.github.alexthe666.rats.server.block.entity;
 
+import net.minecraft.world.Container;
 import dev.vladeezyy.rats.platform.Platform;
 import net.minecraft.world.phys.Vec3;
 import com.github.alexthe666.rats.server.misc.StoredItems;
@@ -159,7 +160,7 @@ public class UpgradeCombinerBlockEntity extends BaseContainerBlockEntity impleme
 		this.burnTime = compound.getInt("BurnTime");
 		this.cookTime = compound.getInt("CookTime");
 		this.totalCookTime = compound.getInt("CookTimeTotal");
-		this.burnDuration = getItemBurnTime(this.combinerStacks.get(1));
+		this.burnDuration = this.burnTime > 0 ? 150 : 0;
 	}
 
 	@Override
@@ -173,7 +174,7 @@ public class UpgradeCombinerBlockEntity extends BaseContainerBlockEntity impleme
 
 	@Override
 	public boolean stillValid(Player player) {
-		return true;
+		return Container.stillValidBlockEntity(this, player);
 	}
 
 	public boolean isBurning() {
@@ -232,6 +233,7 @@ public class UpgradeCombinerBlockEntity extends BaseContainerBlockEntity impleme
 			if (!te.isBurning() && te.canSmelt()) {
 				te.burnTime = getItemBurnTime(fuel);
 				te.burnDuration = te.burnTime;
+				te.setChanged();
 
 				if (te.isBurning()) {
 
@@ -266,16 +268,12 @@ public class UpgradeCombinerBlockEntity extends BaseContainerBlockEntity impleme
 	public void smeltItem() {
 		if (this.canSmelt()) {
 			ItemStack itemstack = this.combinerStacks.get(0);
-			ItemStack itemstack2 = this.combinerStacks.get(3);
 			ItemStack itemstack1 = this.getCombinerResult(itemstack, this.combinerStacks.get(2));
 
-			if (itemstack2.isEmpty()) {
-				this.combinerStacks.set(3, itemstack1.copy());
-			} else if (itemstack2.is(itemstack1.getItem())) {
-				itemstack2.grow(itemstack1.getCount());
-			}
+			this.combinerStacks.set(3, itemstack1);
 			itemstack.shrink(1);
 			this.combinerStacks.get(2).shrink(1);
+			this.setChanged();
 		}
 	}
 
@@ -283,17 +281,19 @@ public class UpgradeCombinerBlockEntity extends BaseContainerBlockEntity impleme
 		NonNullList<ItemStack> items = StoredItems.view(combiner, 27);
 		for (int i = 0; i < items.size(); i++) {
 			if (items.get(i).isEmpty()) {
-				items.set(i, stack.copy());
-				ItemStack result = combiner.copy();
+				// one of each: the original stored the whole stack of upgrades and took one away
+				items.set(i, stack.copyWithCount(1));
+				ItemStack result = combiner.copyWithCount(1);
 				StoredItems.set(result, items);
 				return result;
 			}
 		}
-		return combiner.copy();
+		return combiner.copyWithCount(1);
 	}
 
 	public boolean canSmelt() {
-		if (!this.combinerStacks.get(0).isEmpty() && this.combinerStacks.get(0).is(RatsItemRegistry.RAT_UPGRADE_COMBINED.get())) {
+		// every combined upgrade is different: the original counted a second result onto the first and lost its upgrades
+		if (this.combinerStacks.get(3).isEmpty() && !this.combinerStacks.get(0).isEmpty() && this.combinerStacks.get(0).is(RatsItemRegistry.RAT_UPGRADE_COMBINED.get())) {
 			return CombinedRatUpgradeItem.canCombineWithUpgrade(this.combinerStacks.get(0), this.combinerStacks.get(2));
 		}
 		return false;
@@ -342,7 +342,8 @@ public class UpgradeCombinerBlockEntity extends BaseContainerBlockEntity impleme
 
 	@Override
 	public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
-		return direction == Direction.DOWN && index == 1;
+		// the result (the original asked for the fuel slot, which is not on this side: hoppers took nothing)
+		return direction == Direction.DOWN && index == 3;
 	}
 
 	@Override

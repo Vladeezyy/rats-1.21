@@ -15,6 +15,8 @@ public class ConfitByaldiMobEffect extends MobEffect {
 	public ConfitByaldiMobEffect() {
 		super(MobEffectCategory.BENEFICIAL, 0XFFDD59);
 		this.addAttributeModifier(Attributes.ATTACK_SPEED, ResourceLocation.fromNamespaceAndPath(RatsMod.MODID, "effect.synesthesia"), 1.0D, AttributeModifier.Operation.ADD_VALUE);
+		// since 1.20.2 absorption is capped by this attribute (0 by default): without it the effect gave none
+		this.addAttributeModifier(Attributes.MAX_ABSORPTION, ResourceLocation.fromNamespaceAndPath(RatsMod.MODID, "effect.synesthesia_absorption"), 20.0D, AttributeModifier.Operation.ADD_VALUE);
 	}
 
 	@Override

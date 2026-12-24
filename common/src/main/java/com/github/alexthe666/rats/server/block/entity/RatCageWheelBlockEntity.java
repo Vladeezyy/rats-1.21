@@ -1,5 +1,6 @@
 package com.github.alexthe666.rats.server.block.entity;
 
+import net.minecraft.world.phys.Vec3;
 import java.util.Optional;
 import com.github.alexthe666.rats.server.misc.RatsCaps;
 import net.minecraft.core.HolderLookup;
@@ -78,9 +79,14 @@ public class RatCageWheelBlockEntity extends DecoratedRatCageBlockEntity {
 			--te.dismountCooldown;
 		}
 
+		// the rat died, was unloaded, packed up or carried away: the original kept it and the wheel ran without a rat
+		if (te.wheeler != null && (te.wheeler.isRemoved() || !te.wheeler.isAlive() || te.wheeler.distanceToSqr(Vec3.atCenterOf(pos)) > 4.0D)) {
+			te.removeWheeler();
+		}
+
 		if (te.wheeler == null) {
 			te.useTicks = 0;
-			if (te.dismountCooldown <= 0) {
+			if (te.dismountCooldown <= 0 && (level.getGameTime() + pos.asLong()) % 5 == 0) {
 				for (TamedRat rat : level.getEntitiesOfClass(TamedRat.class, new AABB(pos))) {
 					if (rat.isTame()) {
 						te.wheeler = rat;
@@ -107,6 +113,9 @@ public class RatCageWheelBlockEntity extends DecoratedRatCageBlockEntity {
 				int nrg = Mth.ceil(10 * te.rotationSpeed);
 				if (te.energyStorage.receiveEnergy(nrg, true) != 0) {
 					te.energyStorage.receiveEnergy(nrg, false);
+					if (te.useTicks % 20 == 0) {
+						te.setChanged();
+					}
 				}
 
 				if (te.useTicks > 200 && te.useTicks % 100 == 0 && level.getRandom().nextFloat() > 0.25F) {

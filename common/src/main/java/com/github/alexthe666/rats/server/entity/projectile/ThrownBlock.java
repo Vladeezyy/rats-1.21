@@ -134,10 +134,10 @@ public class ThrownBlock extends Entity {
 				}
 				BlockPos blockpos1 = pos.above();
 
-				if (this.dropBlock) {
-					this.level().setBlockAndUpdate(blockpos1, this.getHeldBlockState());
-				}
-				if (this.tileEntityData != null && this.getHeldBlockState().hasBlockEntity()) {
+				// a block or an item (the original did both), and never in place of another block
+				boolean placed = this.dropBlock && !this.level().isClientSide() && this.level().getBlockState(blockpos1).canBeReplaced()
+						&& this.level().setBlockAndUpdate(blockpos1, this.getHeldBlockState());
+				if (placed && this.tileEntityData != null && this.getHeldBlockState().hasBlockEntity()) {
 					BlockEntity tileentity = this.level().getBlockEntity(blockpos1);
 
 					if (tileentity != null) {
@@ -156,7 +156,7 @@ public class ThrownBlock extends Entity {
 				this.discard();
 
 				if (this.level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
-					if (!level().isClientSide() && this.dropBlock) {
+					if (!level().isClientSide() && this.dropBlock && !placed) {
 						this.spawnAtLocation(new ItemStack(block, 1), 0.0F);
 					}
 					this.discard();

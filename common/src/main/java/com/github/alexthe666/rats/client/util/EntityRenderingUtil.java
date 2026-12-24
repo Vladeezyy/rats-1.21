@@ -37,6 +37,8 @@ public class EntityRenderingUtil {
 				} else {
 					// the mob filter lists every mod's entities; one that cannot be made on the client must not crash the game
 					try {
+						// made for another world: a kept entity would keep that whole world in memory
+						ENTITY_MAP.values().removeIf(known -> known == null || known.level() != level);
 						entity = ENTITY_MAP.computeIfAbsent(entityName, t -> BuiltInRegistries.ENTITY_TYPE.get(t).create(level));
 					} catch (RuntimeException | LinkageError e) {
 						RatsMod.LOGGER.warn("Rats: no preview for entity {}: {}", entityName, e.toString());

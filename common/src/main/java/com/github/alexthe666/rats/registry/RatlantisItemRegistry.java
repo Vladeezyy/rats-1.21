@@ -19,7 +19,7 @@ public class RatlantisItemRegistry {
 
 	public static final RegistryEntry<Item, Item> RAS_BANNER_PATTERN = ITEMS.register("rat_and_sickle_banner_pattern", () -> new BannerPatternItem(RatsBannerPatternTags.RAS_BANNER_PATTERN, new Item.Properties().stacksTo(1)));
 	public static final RegistryEntry<Item, Item> RATLANTIS_RAT_SKULL = ITEMS.register("ratlantis_rat_skull", () -> new Item(new Item.Properties().rarity(RatsMod.RATLANTIS_SPECIAL).fireResistant()));
-	public static final RegistryEntry<Item, Item> AVIATOR_HAT = ITEMS.register("aviator_hat", () -> new HatItem(new Item.Properties(), RatsArmorMaterialRegistry.GENERIC_HAT.holder(), 0));
+	public static final RegistryEntry<Item, Item> AVIATOR_HAT = ITEMS.register("aviator_hat", () -> new HatItem(new Item.Properties().stacksTo(1), RatsArmorMaterialRegistry.GENERIC_HAT.holder(), 0));
 	public static final RegistryEntry<Item, Item> RAT_TOGA = ITEMS.register("rat_toga", () -> new LoreTagItem(new Item.Properties(), 2));
 	public static final RegistryEntry<Item, Item> RATGLOVE_PETALS = ITEMS.register("ratglove_petals", () -> new Item(new Item.Properties()));
 	public static final RegistryEntry<Item, Item> FERAL_RAT_CLAW = ITEMS.register("feral_rat_claw", () -> new Item(new Item.Properties()));

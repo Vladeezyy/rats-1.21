@@ -60,19 +60,11 @@ public class RatRaidCropsGoal extends RatMoveToBlockGoal {
 					this.stop();
 					return;
 				} else {
-					int count = 0;
-					for (ItemStack stack : drops) {
-						if (count == 0) {
-							ItemStack duplicate = stack.copy();
-							duplicate.setCount(1);
-							if (!this.rat.getItemInHand(InteractionHand.MAIN_HAND).isEmpty() && !this.rat.level().isClientSide()) {
-								this.rat.spawnAtLocation(this.rat.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
-							}
-							this.rat.setItemInHand(InteractionHand.MAIN_HAND, duplicate);
-							drops.remove(stack);
-						}
-						count++;
+					if (!this.rat.getItemInHand(InteractionHand.MAIN_HAND).isEmpty() && !this.rat.level().isClientSide()) {
+						this.rat.spawnAtLocation(this.rat.getItemInHand(InteractionHand.MAIN_HAND), 0.0F);
 					}
+					this.rat.setItemInHand(InteractionHand.MAIN_HAND, drops.get(0).copyWithCount(1));
+					drops = drops.subList(1, drops.size());
 					this.rat.level().destroyBlock(cropsPos, false);
 					drops.forEach(stack -> this.rat.spawnAtLocation(stack, 0.0F));
 				}
