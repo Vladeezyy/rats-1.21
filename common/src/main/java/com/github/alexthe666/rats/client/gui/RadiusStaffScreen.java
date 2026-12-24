@@ -57,7 +57,7 @@ public class RadiusStaffScreen extends Screen {
 
 			@Override
 			protected void applyValue() {
-				RadiusStaffScreen.this.sliderValue = Mth.floor(Mth.clampedLerp(0, RatConfig.maxRatRadius, this.value));
+				RadiusStaffScreen.this.sliderValue = Mth.floor(Mth.clampedLerp(this.value, 0, RatConfig.maxRatRadius));
 				RatsNetworkHandler.toServer(new SyncRatStaffPacket(rat.getId(), BlockPos.ZERO, Direction.UP, 5, RadiusStaffScreen.this.sliderValue));
 				RadiusStaffScreen.this.rat.setRadius(RadiusStaffScreen.this.sliderValue);
 			}
