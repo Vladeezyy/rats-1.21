@@ -1,5 +1,6 @@
 package com.github.alexthe666.rats.server.inventory.container;
 
+import net.minecraft.world.entity.player.Player;
 import com.github.alexthe666.rats.server.entity.rat.InventoryRat;
 import com.github.alexthe666.rats.server.entity.rat.TamedRat;
 import com.github.alexthe666.rats.server.items.upgrades.interfaces.EquipmentListenerUpgrade;
@@ -19,6 +20,12 @@ public class RatContainer extends SimpleContainer {
 
 	public InventoryRat getRat() {
 		return this.rat;
+	}
+
+	/** The original's screens stayed valid for a rat that was unloaded or packed into a sack: its items could be doubled */
+	@Override
+	public boolean stillValid(Player player) {
+		return this.rat.isAlive() && !this.rat.isRemoved() && this.rat.level() == player.level() && this.rat.distanceToSqr(player) <= 64.0D;
 	}
 
 	@Override

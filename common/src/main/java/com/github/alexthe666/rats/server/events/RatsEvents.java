@@ -4,6 +4,7 @@ import net.minecraft.util.Prediction;import net.minecraft.world.entity.Equipment
 import net.minecraft.world.entity.ConversionParams;
 import net.minecraft.world.entity.EntitySpawnReason;
 
+import net.minecraft.world.damagesource.DamageTypes;
 import com.github.alexthe666.rats.RatConfig;
 import com.github.alexthe666.rats.RatsMod;
 import com.github.alexthe666.rats.data.tags.RatsEntityTags;
@@ -185,7 +186,8 @@ public final class RatsEvents {
 		}
 		int protectors = getProtectorCount(entity);
 		if (protectors > 0) {
-			if (source != null && source.getEntity() != null) {
+			// not for thorns: two wearers of this armor answered each other's thorns without end (stack overflow)
+			if (source != null && source.getEntity() != null && source.getEntity() != entity && !source.is(DamageTypes.THORNS)) {
 				Entity trueSource = source.getEntity();
 				if (trueSource.distanceTo(entity) < 4.0D) {
 					trueSource.hurt(entity.damageSources().thorns(entity), 0.75F * protectors);
@@ -246,19 +248,29 @@ public final class RatsEvents {
 			animal.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(animal, Rat.class, true, (target, level) -> RatUtils.UNTAMED_RAT_SELECTOR.test(target)));
 		}
 
-		if (entity != null && entity instanceof Husk husk) {
+		if (entity instanceof Husk husk && rollsHat(husk)) {
 			if (husk.getRandom().nextFloat() < 0.12F) {
 				husk.setItemSlot(EquipmentSlot.HEAD, new ItemStack(RatsItemRegistry.ARCHEOLOGIST_HAT.get()));
 				husk.setDropChance(EquipmentSlot.HEAD, 1.0F);
 			}
 		}
-		if (entity != null && entity instanceof AbstractSkeleton skele && entity.level().getBiome(entity.blockPosition()).is(BiomeTags.IS_JUNGLE)) {
+		if (entity instanceof AbstractSkeleton skele && rollsHat(skele) && entity.level().getBiome(entity.blockPosition()).is(BiomeTags.IS_JUNGLE)) {
 			if (skele.getRandom().nextFloat() < 0.25F) {
 				skele.setItemSlot(EquipmentSlot.HEAD, new ItemStack(RatsItemRegistry.ARCHEOLOGIST_HAT.get()));
 				skele.setDropChance(EquipmentSlot.HEAD, 1.0F);
 			}
 		}
 	}
+
+	/**
+	 * Once per mob, on the server and with a free head: the original rolled the archeologist hat again every time the mob
+	 * was loaded (and on the client), so every one wore it sooner or later and lost the helmet it had
+	 */
+	private static boolean rollsHat(Mob mob) {
+		return !mob.level().isClientSide() && mob.addTag(HAT_ROLLED_TAG) && mob.getItemBySlot(EquipmentSlot.HEAD).isEmpty();
+	}
+
+	private static final String HAT_ROLLED_TAG = "rats.hat_rolled";
 
 	/** A mob was spawned naturally or by world generation: strider jockeys with demon rats */
 	public static void onFinalizeSpawn(Mob mob, ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnType) {

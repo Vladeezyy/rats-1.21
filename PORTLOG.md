@@ -565,3 +565,74 @@ NeoForge, 3 in Fabric. The big part is data: worldgen, loot and advancements hav
   Sodium builds its own cubes from those arguments). The fix shipped in 1.0.2, but Rats 26.x is built and tested
   against 1.1.0 (it also copies young/attack/riding to the models before setupAnim), and 1.1.0 is published for
   26.1.2, 26.2 and 26.3. Published versions read `1.1.0+<mc>` (Fabric, build metadata ignored) and `1.1.0` (NeoForge).
+
+## 2026-12-24 — the Ratlantis bow, and a code audit
+
+### CurseForge report of 2026-12-24: "can't enchant the Ratlantis bow or repair it with oratchalcum"
+- Two causes. (1) Since 1.21 enchantments go by item tags, and the tags with the Ratlantis gear (`enchantable/bow`,
+  `enchantable/durability`, `swords`, `pickaxes`, `axes`, `shovels`, `hoes` and the four armor tags) were only in the
+  built-in Ratlantis datapack: in a world without it nothing of Ratlantis could be enchanted. They are normal data now.
+  (2) On 26.x the enchanting table wants the `enchantable` component, which only items with a tool or armor material got:
+  the bow has it now (1, as vanilla's bow).
+- **Differs from the original:** oratchalcum ingots repair the bow (in 1.20.1 only another bow did, as with vanilla's bow).
+- The other tags of the pack (`mineable/*`, `needs_*_tool`, wood, boats, trims, `c:`, entities, biomes) stay in it, as in the
+  original: they matter for things that only exist in Ratlantis worlds.
+- Every other weapon, tool, armor piece, mask and hat with durability was checked through the real menus: enchanting
+  table, anvil with books, repair with its material (`EnchantTest`). On 26.x the table also takes hats without
+  durability; harmless, left.
+
+### Code audit
+The server code, the platform code of both loaders and the client code were read. Each point marked
+(t) has a check in the self-test that failed before the fix (`AuditTest`, `GameplayTest` "audit: ...").
+
+Crashes:
+- (t) a placer rat with a ladder, dispenser, observer, barrel, stairs or a shulker box crashed the server (a player's place
+  context without a player). It places like a dispenser now, which also keeps the contents of a shulker box.
+- (t) two mobs or players in Ratlantis armor answered each other's thorns without end: stack overflow.
+- (t) asking for a rat hole's drops without its block entity threw; (t) a broken mob id in the mob filter packet threw.
+
+Lost or doubled items and data:
+- (t) a rat's screen stayed valid when the rat was gone or far away; the upgrade combiner's too.
+- (t) the upgrade combiner stored the whole stack of upgrades and took one, counted a second result onto the first (its
+  upgrades were lost), and hoppers could not take the result (the side asked for the fuel slot).
+- (t) the rat crafting table emptied its result slot when the progress was past the time of a faster rat and there was
+  nothing to craft; the result was not dropped when the table was broken. A renamed table was called "[name]".
+- (t) a block thrown by the Neo-Ratlantean landed as a block and as an item, and replaced a chest it fell on. It takes no
+  blocks without mob griefing now.
+- (t) a rat arrow saved in flight lost its rat; (t) the sides of a rat's deposit and pickup points were not saved.
+- (t) a capture net whose thrower had left dropped a sack every tick.
+- Traps, rat holes, chests raided by rats, the combiner and the wheel did not mark their chunk as changed.
+
+Behaviour:
+- (t) synesthesia gave no absorption (since 1.20.2 it is capped by an attribute that is 0 by default).
+- (t) husks and jungle skeletons rolled the archeologist hat on every load, over any helmet, also on the client.
+- (t) dead plague beasts were never counted off (constant beast spawns); (t) the aviator hat stacked.
+- The rat wheel kept a dead or unloaded rat running; a plague doctor whose food was swapped munched for ever; the last
+  entry was never picked in some random choices; ender rats could not teleport below y 0; Ratlantis ruins did not
+  follow the world seed; energy and fluid deliveries stopped and started every other tick.
+- Packets: the patrol path length, the staff's side and radius are limited.
+
+Server time and memory:
+- Combined upgrades: all 27 stored stacks were copied for every question about a rat's upgrades; now read once per change.
+- Chef, archeologist and ore doubling rats looked through all recipes every tick; now once a second for the same item.
+- The rat crafting table looked through all crafting recipes on every change of its buffer (up to 20 times per craft);
+  now only for another grid. A rat on a table sent an entity event every tick; now on a change.
+- A felled tree went over its crown once per log. The breeding lantern and the empty wheel searched for rats every tick.
+- The selected rat of a staff kept every player object that ever joined, with its level; the mob filter's previews kept
+  the client's old worlds.
+
+Only on 26.x (from the port, not in the original):
+- (t) every rat turned blue when its chunk or world was loaded: the variant is a string, and `contains(key, type)`, which
+  no longer exists, had become a check without the type, so it was read as a number (0 = blue). Rats that were loaded by
+  8.1.3.11 or older are saved as blue: their old color cannot be restored.
+- (t) the rat crafting table crafted from items that were already taken out (`StackedItemContents` was never cleared).
+- The table looked through every recipe of the game (26.x lists all types together) on each change of its slots.
+
+Not changed, for the record:
+- `PiratWanderGoal`: its target is always null in the original, so pirats never wander on water by themselves.
+- `RatQuarryMenu` shows 54 of the quarry's 64 slots; `DutchratBellBlockEntity.ticksToExplode` is not saved.
+- `AbstractRat.aiStep` refreshes its dimensions every tick; the crafting table looks for its rat every tick.
+- `RatRaidChestsGoal` plays the chest sound every tick while a rat stands at the chest.
+- `RatTreeUtils.getLogsToBreak` is recursive (deep only for very large trees).
+- `MarblePileFeature` never faces its last direction (changing it would change world generation).
+- `RatTubeBlock` drops its item only when a player breaks it.

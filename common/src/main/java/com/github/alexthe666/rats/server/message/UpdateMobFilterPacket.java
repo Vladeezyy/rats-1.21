@@ -26,7 +26,7 @@ public record UpdateMobFilterPacket(InteractionHand hand, boolean whitelist, Lis
 
 
 	public static UpdateMobFilterPacket decode(RegistryFriendlyByteBuf buf) {
-		return new UpdateMobFilterPacket(buf.readBoolean() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, buf.readBoolean(), SyncRatTagPacket.readList(buf, FriendlyByteBuf::readUtf));
+		return new UpdateMobFilterPacket(buf.readBoolean() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, buf.readBoolean(), SyncRatTagPacket.readList(buf, FriendlyByteBuf::readUtf, 16384));
 	}
 
 	public static void encode(UpdateMobFilterPacket packet, RegistryFriendlyByteBuf buf) {

@@ -60,7 +60,8 @@ public class RatCageBreedingLanternBlockEntity extends DecoratedRatCageBlockEnti
 		float k = pos.getZ() + 0.5F;
 		if (te.breedingCooldown <= 0) {
 			double d0 = 2.0F;
-			List<TamedRat> rats = level.getEntitiesOfClass(TamedRat.class, new AABB((double) i - d0, (double) j - d0, (double) k - d0, (double) i + d0, (double) j + d0, (double) k + d0), rat -> !rat.isBaby() && (rat.isInCage() || rat.isInTube()));
+			// on the server, once a second (the original searched for rats every tick, on both sides)
+			List<TamedRat> rats = level.isClientSide() || (level.getGameTime() + pos.asLong()) % 20 != 0 ? List.of() : level.getEntitiesOfClass(TamedRat.class, new AABB((double) i - d0, (double) j - d0, (double) k - d0, (double) i + d0, (double) j + d0, (double) k + d0), rat -> !rat.isBaby() && (rat.isInCage() || rat.isInTube()));
 			if (rats.size() < RatConfig.ratCageCramming && !rats.isEmpty()) {
 				List<TamedRat> males = new ArrayList<>();
 				List<TamedRat> females = new ArrayList<>();
@@ -77,10 +78,10 @@ public class RatCageBreedingLanternBlockEntity extends DecoratedRatCageBlockEnti
 					TamedRat male = males.get(0);
 					TamedRat female = females.get(0);
 					if (males.size() > 1) {
-						male = males.get(level.getRandom().nextInt(males.size() - 1));
+						male = males.get(level.getRandom().nextInt(males.size()));
 					}
 					if (females.size() > 1) {
-						female = females.get(level.getRandom().nextInt(females.size() - 1));
+						female = females.get(level.getRandom().nextInt(females.size()));
 					}
 					male.level().broadcastEntityEvent(male, (byte) 83);
 					female.level().broadcastEntityEvent(female, (byte) 83);
@@ -88,6 +89,8 @@ public class RatCageBreedingLanternBlockEntity extends DecoratedRatCageBlockEnti
 						female.createBabiesFrom(female, male);
 					}
 					te.breedingCooldown = RatConfig.ratBreedingCooldown;
+					te.setChanged();
+					level.sendBlockUpdated(pos, state, state, 2);
 					male.breedCooldown = RatConfig.ratBreedingCooldown;
 					female.breedCooldown = RatConfig.ratBreedingCooldown;
 				}

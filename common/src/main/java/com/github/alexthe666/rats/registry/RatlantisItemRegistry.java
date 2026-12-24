@@ -23,7 +23,7 @@ public class RatlantisItemRegistry {
 
 	public static final RegistryEntry<Item, Item> RAS_BANNER_PATTERN = ITEMS.register("rat_and_sickle_banner_pattern", () -> new Item(Registrar.itemProps().stacksTo(1).delayedComponent(DataComponents.PROVIDES_BANNER_PATTERNS, context -> context.getOrThrow(RatsBannerPatternTags.RAS_BANNER_PATTERN))));
 	public static final RegistryEntry<Item, Item> RATLANTIS_RAT_SKULL = ITEMS.register("ratlantis_rat_skull", () -> new Item(Registrar.itemProps().rarity(RatsMod.RATLANTIS_SPECIAL).fireResistant()));
-	public static final RegistryEntry<Item, Item> AVIATOR_HAT = ITEMS.register("aviator_hat", () -> new HatItem(Registrar.itemProps(), RatsArmorMaterialRegistry.GENERIC_HAT, 0));
+	public static final RegistryEntry<Item, Item> AVIATOR_HAT = ITEMS.register("aviator_hat", () -> new HatItem(Registrar.itemProps().stacksTo(1), RatsArmorMaterialRegistry.GENERIC_HAT, 0));
 	public static final RegistryEntry<Item, Item> RAT_TOGA = ITEMS.register("rat_toga", () -> new LoreTagItem(Registrar.itemProps(), 2));
 	public static final RegistryEntry<Item, Item> RATGLOVE_PETALS = ITEMS.register("ratglove_petals", () -> new Item(Registrar.itemProps().compostable(net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders.COMPOSTABLE_MEDIUM)));
 	public static final RegistryEntry<Item, Item> FERAL_RAT_CLAW = ITEMS.register("feral_rat_claw", () -> new Item(Registrar.itemProps()));
@@ -41,7 +41,8 @@ public class RatlantisItemRegistry {
 	public static final RegistryEntry<Item, Item> RATLANTIS_AXE = ITEMS.register("ratlantis_axe", () -> new RatlantisToolItem.Axe(Registrar.itemProps().rarity(Rarity.UNCOMMON).fireResistant()));
 	public static final RegistryEntry<Item, Item> RATLANTIS_SHOVEL = ITEMS.register("ratlantis_shovel", () -> new RatlantisToolItem.Shovel(Registrar.itemProps().rarity(Rarity.UNCOMMON).fireResistant()));
 	public static final RegistryEntry<Item, Item> RATLANTIS_HOE = ITEMS.register("ratlantis_hoe", () -> new RatlantisToolItem.Hoe(Registrar.itemProps().rarity(Rarity.UNCOMMON).fireResistant()));
-	public static final RegistryEntry<Item, Item> RATLANTIS_BOW = ITEMS.register("ratlantis_bow", () -> new RatlantisBowItem(Registrar.itemProps().durability(1500).rarity(Rarity.UNCOMMON).fireResistant()));
+	// 26.x: the enchanting table wants the enchantable component. Oratchalcum repairs the bow (not in the original)
+	public static final RegistryEntry<Item, Item> RATLANTIS_BOW = ITEMS.register("ratlantis_bow", () -> new RatlantisBowItem(Registrar.itemProps().durability(1500).enchantable(1).repairable(RatsToolMaterialRegistry.repairs("ratlantis")).rarity(Rarity.UNCOMMON).fireResistant()));
 	public static final RegistryEntry<Item, Item> ARCANE_TECHNOLOGY = ITEMS.register("arcane_technology", () -> new LoreTagItem(Registrar.itemProps().rarity(Rarity.RARE).fireResistant(), 2));
 	public static final RegistryEntry<Item, Item> ANCIENT_SAWBLADE = ITEMS.register("ancient_sawblade", () -> new Item(Registrar.itemProps().rarity(Rarity.RARE).fireResistant()));
 	public static final RegistryEntry<Item, Item> RATLANTEAN_FLAME = ITEMS.register("ratlantean_flame", () -> new RatlanteanFlameItem(Registrar.itemProps()));

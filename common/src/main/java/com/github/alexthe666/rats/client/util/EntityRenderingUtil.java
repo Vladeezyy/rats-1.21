@@ -43,6 +43,8 @@ public class EntityRenderingUtil {
 				} else {
 					// the mob filter lists every mod's entities; one that cannot be made on the client must not crash the game
 					try {
+						// made for another world: a kept entity would keep that whole world in memory
+						ENTITY_MAP.values().removeIf(known -> known == null || known.level() != level);
 						entity = ENTITY_MAP.computeIfAbsent(entityName, t -> {
 							Entity created = BuiltInRegistries.ENTITY_TYPE.getValue(t).create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
 							// 26.2+: an entity gets its id only when added to a level, and extracting its render state reads

@@ -433,12 +433,10 @@ public abstract class AbstractRat extends TamableAnimal implements IAnimatedEnti
 		super.readAdditionalSaveData(tag);
 		this.setMale(tag.getBooleanOr("IsMale", false));
 		this.setOrderedToSit(tag.getBooleanOr("Sitting", false));
-		if (Values.contains(tag, "ColorVariant")) {
-			this.setColorVariant(RatUtils.convertOldRatVariant(tag.getIntOr("ColorVariant", 0)));
-			RatsMod.LOGGER.debug("Converted Rat variant for Rat {} from {} to {}.", this.getUUID(), tag.getIntOr("ColorVariant", 0), RatVariantRegistry.RAT_VARIANT_REGISTRY.getKey(RatUtils.convertOldRatVariant(tag.getIntOr("ColorVariant", 0))).toString());
-		} else if (Values.contains(tag, "ColorVariant")) {
-			this.setColorVariant(RatVariant.getVariant(tag.getStringOr("ColorVariant", "")));
-		}
+		// a string; a number in worlds from before 1.20 (reading any value as a number made every loaded rat blue)
+		tag.getString("ColorVariant").ifPresentOrElse(
+				variant -> this.setColorVariant(RatVariant.getVariant(variant)),
+				() -> tag.getInt("ColorVariant").ifPresent(old -> this.setColorVariant(RatUtils.convertOldRatVariant(old))));
 		this.raidCooldown = tag.getIntOr("RaidCooldown", 0);
 	}
 

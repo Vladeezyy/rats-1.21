@@ -135,7 +135,8 @@ public class RatCraftingTableBlockEntity extends BlockEntity implements MenuProv
 			} else {
 				te.cookTime = Mth.clamp(te.cookTime - 2, 0, te.totalCookTime);
 			}
-			if (te.cookTime >= te.totalCookTime) {
+			// only with a recipe and a rat: progress past the half with a faster rat and no ingredients wiped the result slot
+			if (te.cookTime >= te.totalCookTime && te.getRecipeUsed() != null && te.hasRat) {
 				te.cookTime = 0;
 				ItemStack addStack = te.recipeUsed.map(r -> r.value().assemble(te.craftingInput())).orElse(ItemStack.EMPTY);
 				te.resultHandler.ifPresent(h -> h.setStackInSlot(0, addStack.copyWithCount(addStack.getCount() + h.getStackInSlot(0).getCount())));
@@ -169,12 +170,36 @@ public class RatCraftingTableBlockEntity extends BlockEntity implements MenuProv
 		this.checkIfRecipeIsValid(this.recipeUsed, this.itemHelper);
 	}
 
+	private List<ItemStack> matchedGrid = List.of();
+	private Object matchedWith;
+
+	/**
+	 * The recipes of the grid. The buffer and the result change many times per craft, the grid does not: all recipes are
+	 * only tried again for another grid, or after a reload (which makes a new recipe manager)
+	 */
+	private List<RecipeHolder<CraftingRecipe>> matchingRecipes(ServerLevel level) {
+		List<ItemStack> grid = new java.util.ArrayList<>(9);
+		for (int i = 0; i < 9; i++) {
+			grid.add(this.matrixHandler.get().getStackInSlot(i));
+		}
+		boolean known = this.matchedWith == level.recipeAccess();
+		for (int i = 0; known && i < 9; i++) {
+			known = ItemStack.matches(grid.get(i), this.matchedGrid.get(i));
+		}
+		if (known) {
+			return this.possibleRecipes;
+		}
+		this.matchedGrid = grid.stream().map(ItemStack::copy).toList();
+		this.matchedWith = level.recipeAccess();
+		return grid.stream().allMatch(ItemStack::isEmpty) ? List.of() : matchingRecipes(level, this.craftingInput());
+	}
+
 	public void updateRecipe() {
 		AtomicBoolean flag = new AtomicBoolean(true);
 		if (this.getLevel() != null) {
 			this.matrixWrapper.ifPresent(w -> {
 				// 26.x: only the server has the recipes
-				this.possibleRecipes = this.getLevel() instanceof ServerLevel server ? matchingRecipes(server, this.craftingInput()) : List.of();
+				this.possibleRecipes = this.getLevel() instanceof ServerLevel server ? this.matchingRecipes(server) : List.of();
 				if (this.possibleRecipes.isEmpty()) {
 					flag.set(false);
 				} else {
@@ -442,6 +467,8 @@ public class RatCraftingTableBlockEntity extends BlockEntity implements MenuProv
 	@Override
 	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
 		if (this.level != null) {
+			// the finished items too (the original lost them)
+			this.resultHandler.ifPresent(handler -> Containers.dropItemStack(this.level, pos.getX(), pos.getY(), pos.getZ(), handler.getStackInSlot(0)));
 			this.bufferHandler.ifPresent(handler -> {
 				for (int i = 0; i < handler.getSlots(); i++) {
 					Containers.dropItemStack(this.level, pos.getX(), pos.getY(), pos.getZ(), handler.getStackInSlot(i));

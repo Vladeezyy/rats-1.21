@@ -26,12 +26,15 @@ public record SyncRatTagPacket(int ratId, List<GlobalPos> nodes) implements Cust
 
 
 	public static SyncRatTagPacket decode(RegistryFriendlyByteBuf buf) {
-		return new SyncRatTagPacket(buf.readInt(), readList(buf, FriendlyByteBuf::readGlobalPos));
+		return new SyncRatTagPacket(buf.readInt(), readList(buf, FriendlyByteBuf::readGlobalPos, 1024));
 	}
 
 	/** 26.3 has no FriendlyByteBuf.readList / writeCollection: the same VarInt size and elements */
-	public static <T> java.util.List<T> readList(FriendlyByteBuf buf, java.util.function.Function<FriendlyByteBuf, T> reader) {
+	public static <T> java.util.List<T> readList(FriendlyByteBuf buf, java.util.function.Function<FriendlyByteBuf, T> reader, int limit) {
 		int size = buf.readVarInt();
+		if (size < 0 || size > limit) {
+			throw new io.netty.handler.codec.DecoderException("A list of " + size + " entries is over the limit of " + limit);
+		}
 		java.util.List<T> list = new java.util.ArrayList<>(size);
 		for (int i = 0; i < size; i++) {
 			list.add(reader.apply(buf));

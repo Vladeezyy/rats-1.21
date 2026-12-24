@@ -22,7 +22,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 public class RatHarvestTreesGoal extends BaseRatHarvestGoal {
 	private final TamedRat rat;
@@ -99,6 +100,10 @@ public class RatHarvestTreesGoal extends BaseRatHarvestGoal {
 
 	@Override
 	public void stop() {
+		// the cracks of a tree that was not finished
+		this.rat.level().destroyBlockProgress(this.rat.getId(), this.rat.blockPosition(), -1);
+		this.breakingTime = 0;
+		this.previousBreakProgress = -1;
 		super.stop();
 		this.rat.crafting = false;
 		this.sapling = null;
@@ -183,73 +188,56 @@ public class RatHarvestTreesGoal extends BaseRatHarvestGoal {
 	}
 
 	private void handleLeafRemoval(Level level, BlockPos base, BlockState baseBlock, List<BlockPos> logstobreak, int logCount) {
-		List<BlockPos> logs = new ArrayList<>();
-		List<BlockPos> leaves = new ArrayList<>();
-
-		BlockPos highestlog = base.immutable();
+		// one pass over the crown (the original went over it once per felled log, and tried every leaf against every log)
+		Set<BlockPos> leaves = new LinkedHashSet<>();
+		BlockState leafblock = null;
+		int highest = Integer.MIN_VALUE;
 		for (BlockPos logpos : logstobreak) {
-			if (logpos.getY() > highestlog.getY()) {
-				highestlog = logpos.immutable();
+			BlockState above = level.getBlockState(logpos.above());
+			if (logpos.getY() > highest && RatTreeUtils.isTreeLeaf(above)) {
+				highest = logpos.getY();
+				leafblock = above;
 			}
+		}
+		if (leafblock == null) {
+			return;
+		}
 
-			for (BlockPos next : BlockPos.betweenClosed(base.getX() - 8, base.getY(), base.getZ() - 8, base.getX() + 8, this.highestLeaf, base.getZ() + 8)) {
-				BlockState nextblock = level.getBlockState(next);
-				if (RatTreeUtils.isTreeLog(nextblock)) {
-					if (nextblock.is(baseBlock.getBlock()) || RatTreeUtils.areEqualLogTypes(baseBlock, nextblock)) {
-						logs.add(next.immutable());
-					}
-				}
+		// logs left standing (another tree): their leaves stay
+		List<BlockPos> logs = new ArrayList<>();
+		for (BlockPos next : BlockPos.betweenClosed(base.getX() - 8, base.getY(), base.getZ() - 8, base.getX() + 8, this.highestLeaf, base.getZ() + 8)) {
+			BlockState nextblock = level.getBlockState(next);
+			if (RatTreeUtils.isTreeLog(nextblock) && (nextblock.is(baseBlock.getBlock()) || RatTreeUtils.areEqualLogTypes(baseBlock, nextblock))) {
+				logs.add(next.immutable());
 			}
+		}
 
-			Pair<Integer, Integer> hv = RatTreeUtils.getHorizontalAndVerticalValue(logCount);
-			int h = hv.getFirst();
-
-			CopyOnWriteArrayList<BlockPos> leftoverleaves = new CopyOnWriteArrayList<>();
-
-			BlockState leafblock = level.getBlockState(highestlog.above());
-			for (BlockPos next : BlockPos.betweenClosed(base.getX() - h, base.getY(), base.getZ() - h, base.getX() + h, this.highestLeaf, base.getZ() + h)) {
-				BlockState nextblock = level.getBlockState(next);
-
-				if (!leafblock.is(nextblock.getBlock())) {
-					continue;
-				}
-
-				if (RatTreeUtils.isTreeLeaf(nextblock)) {
-					boolean logclose = false;
-					for (BlockPos log : logs) {
-						if (log.closerThan(next, 3)) {
-							logclose = true;
-							break;
-						}
-					}
-
-					if (!logclose) {
-						leaves.add(next.immutable());
-					} else {
-						leftoverleaves.add(next.immutable());
-					}
-				}
+		int h = RatTreeUtils.getHorizontalAndVerticalValue(logCount).getFirst();
+		Set<BlockPos> leftoverleaves = new LinkedHashSet<>();
+		for (BlockPos next : BlockPos.betweenClosed(base.getX() - h, base.getY(), base.getZ() - h, base.getX() + h, this.highestLeaf, base.getZ() + h)) {
+			BlockState nextblock = level.getBlockState(next);
+			if (!leafblock.is(nextblock.getBlock()) || !RatTreeUtils.isTreeLeaf(nextblock)) {
+				continue;
 			}
-
-			for (BlockPos leftoverleaf : leftoverleaves) {
-				if (leftoverleaves.isEmpty()) {
+			boolean logclose = false;
+			for (BlockPos log : logs) {
+				if (log.closerThan(next, 3)) {
+					logclose = true;
 					break;
 				}
+			}
+			(logclose ? leftoverleaves : leaves).add(next.immutable());
+		}
 
-				Pair<Boolean, List<BlockPos>> connectedpair = RatTreeUtils.isConnectedToLogs(level, leftoverleaf);
-				if (connectedpair.getFirst()) {
-					for (BlockPos connectedpos : connectedpair.getSecond()) {
-						leftoverleaves.remove(connectedpos);
-					}
-				} else {
-					for (BlockPos connectedpos : connectedpair.getSecond()) {
-						if (!leaves.contains(connectedpos)) {
-							leaves.add(connectedpos.immutable());
-						}
-
-						leftoverleaves.remove(connectedpos);
-					}
+		while (!leftoverleaves.isEmpty()) {
+			BlockPos leftoverleaf = leftoverleaves.iterator().next();
+			leftoverleaves.remove(leftoverleaf);
+			Pair<Boolean, List<BlockPos>> connected = RatTreeUtils.isConnectedToLogs(level, leftoverleaf);
+			for (BlockPos connectedpos : connected.getSecond()) {
+				if (!connected.getFirst()) {
+					leaves.add(connectedpos.immutable());
 				}
+				leftoverleaves.remove(connectedpos);
 			}
 		}
 

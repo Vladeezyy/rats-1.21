@@ -15,12 +15,16 @@ public class OreDoublingRatUpgradeItem extends BaseRatUpgradeItem {
 
 	@Override
 	public boolean shouldDepositItem(TamedRat rat, ItemStack stack) {
-		return !isProcessable(rat.level(), stack);
+		return !this.isProcessable(rat, stack);
 	}
 
 	@Override
 	public boolean isRatHoldingFood(TamedRat rat) {
-		return isProcessable(rat.level(), rat.getMainHandItem());
+		return this.isProcessable(rat, rat.getMainHandItem());
+	}
+
+	private boolean isProcessable(TamedRat rat, ItemStack stack) {
+		return !stack.isEmpty() && !rat.heldResult(this, stack.copyWithCount(1), one -> isProcessable(rat.level(), one) ? one : ItemStack.EMPTY).isEmpty();
 	}
 
 	public static boolean isProcessable(Level level, ItemStack stack) {

@@ -1589,6 +1589,42 @@ final class GameplayTest {
         }
       });
     }
+    // the original placed them without a player: blocks that look at the placer's direction threw (server crash)
+    for (var placed : List.of(Items.LADDER, Items.DISPENSER, Items.OBSERVER, Items.BARREL, Items.SHULKER_BOX, Items.OAK_STAIRS)) {
+      SCENARIOS.add(new Scenario("audit: a placer rat places " + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(placed).getPath() + " with its contents", 900) {
+        TamedRat rat;
+        BlockPos target;
+
+        @Override
+        boolean start(ServerLevel level) {
+          this.target = this.base.offset(3, 0, 0);
+          level.setBlock(this.target.north(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
+          this.rat = tamedRat(level, this.base, RatCommand.HARVEST);
+          this.rat.setItemSlot(EquipmentSlot.CHEST, new ItemStack(RatsItemRegistry.RAT_UPGRADE_PLACER.get()));
+          this.rat.onUpgradeChanged();
+          this.rat.setHomePoint(GlobalPos.of(level.dimension(), this.target));
+          ItemStack stack = new ItemStack(placed, placed == Items.SHULKER_BOX ? 1 : 2);
+          if (placed == Items.SHULKER_BOX) {
+            stack.set(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND, 7))));
+          }
+          this.rat.setItemInHand(InteractionHand.MAIN_HAND, stack);
+          return true;
+        }
+
+        @Override
+        boolean done(ServerLevel level) {
+          if (!level.getBlockState(this.target).is(((net.minecraft.world.item.BlockItem) placed).getBlock())) return false;
+          return placed == Items.SHULKER_BOX
+            ? level.getBlockEntity(this.target) instanceof Container box && count(box, Items.DIAMOND) == 7
+            : this.rat.getMainHandItem().getCount() == 1;
+        }
+
+        @Override
+        String detail(ServerLevel level) {
+          return "rat at " + this.rat.position().subtract(Vec3.atLowerCornerOf(this.base)) + " holds " + this.rat.getMainHandItem() + ", block " + level.getBlockState(this.target);
+        }
+      });
+    }
     // -Drats.selftest.only=<part of a name>[,<part>...] runs only the matching scenarios (JAVA_TOOL_OPTIONS reaches the
     // dev run; it splits on spaces, so the parts have none)
     List<String> only = List.of(System.getProperty("rats.selftest.only", "").split(","));

@@ -25,7 +25,7 @@ public class ChefRatUpgradeItem extends BaseRatUpgradeItem implements TickRatUpg
 
 	@Override
 	public boolean shouldDepositItem(TamedRat rat, ItemStack stack) {
-		return this.getCookingResultFor(rat, stack).isEmpty();
+		return rat.heldResult(this, stack.copyWithCount(1), one -> this.getCookingResultFor(rat, one)).isEmpty();
 	}
 
 	@Override
@@ -38,7 +38,7 @@ public class ChefRatUpgradeItem extends BaseRatUpgradeItem implements TickRatUpg
 
 	private void tryCooking(TamedRat rat) {
 		ItemStack heldItem = rat.getMainHandItem();
-		ItemStack burntItem = this.getCookingResultFor(rat, heldItem.copyWithCount(1));
+		ItemStack burntItem = rat.heldResult(this, heldItem.copyWithCount(1), one -> this.getCookingResultFor(rat, one));
 		if (burntItem.isEmpty()) {
 			rat.cookingProgress = 0;
 		} else {
