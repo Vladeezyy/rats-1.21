@@ -1,4 +1,5 @@
 package com.github.alexthe666.rats.server.block.entity;
+import com.github.alexthe666.rats.server.misc.Clamp;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 
@@ -44,7 +45,7 @@ import java.util.Optional;
 public class AutoCurdlerBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, MenuProvider {
 	private static final int[] SLOTS_TOP = new int[]{0};
 	private static final int[] SLOTS_BOTTOM = new int[]{1};
-	private final FluidTank tank = new FluidTank(FluidStack.BUCKET_VOLUME * 5, fluidStack -> fluidStack.getFluid().isSame(Platform.INSTANCE.milkFluid()));
+	private final FluidTank tank = new FluidTank(FluidStack.BUCKET_VOLUME * 5, fluidStack -> fluidStack.is(Platform.INSTANCE.milkFluid()));
 	final ItemHandler[] handlers = {new SidedInvWrapper(this, Direction.UP), new SidedInvWrapper(this, Direction.DOWN)};
 	private NonNullList<ItemStack> curdlerStacks = NonNullList.withSize(2, ItemStack.EMPTY);
 	public int cookTime;
@@ -82,7 +83,7 @@ public class AutoCurdlerBlockEntity extends BaseContainerBlockEntity implements 
 			return true;
 		}
 		Optional<FluidStack> fluidStack = Platform.INSTANCE.fluidContained(stack);
-		return fluidStack.isPresent() && fluidStack.get().getFluid().isSame(Platform.INSTANCE.milkFluid());
+		return fluidStack.isPresent() && fluidStack.get().is(Platform.INSTANCE.milkFluid());
 	}
 
 	@Override
@@ -177,7 +178,7 @@ public class AutoCurdlerBlockEntity extends BaseContainerBlockEntity implements 
 					te.cookTime = 0;
 				}
 			} else if (!te.hasEnoughMilk() && te.cookTime > 0) {
-				te.cookTime = Mth.clamp(te.cookTime - 2, 0, te.totalCookTime);
+				te.cookTime = Clamp.clamp(te.cookTime - 2, 0, te.totalCookTime);
 			}
 			if (isMilk(te.getItem(0))) {
 				Optional<FluidStack> fluidStackOptional = Platform.INSTANCE.fluidContained(te.getItem(0));

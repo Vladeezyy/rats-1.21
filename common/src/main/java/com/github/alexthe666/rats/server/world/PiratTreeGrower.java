@@ -15,8 +15,7 @@ public final class PiratTreeGrower {
 	private static final ResourceKey<Feature> LARGE_TREE = ResourceKey.create(Registries.FEATURE, Identifier.fromNamespaceAndPath(RatsMod.MODID, "large_ghost_pirat_tree"));
 
 	// 26.3: weighted lists of features (trees, 2x2 trees, trees next to flowers) and the smallest tree
-	public static final TreeGrower PIRAT = new TreeGrower(RatsMod.MODID + ":pirat",
-			WeightedList.of(TREE), WeightedList.of(LARGE_TREE), WeightedList.of(), TREE);
+	public static final TreeGrower PIRAT = new TreeGrower(WeightedList.of(TREE), WeightedList.of(LARGE_TREE), WeightedList.of(), TREE);
 
 	private PiratTreeGrower() {
 	}

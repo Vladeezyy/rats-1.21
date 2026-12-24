@@ -200,7 +200,7 @@ public final class FabricPlatform implements Platform {
     @SuppressWarnings("unchecked")
     public Item spawnEgg(Supplier<? extends EntityType<? extends Mob>> type, int background, int highlight, Item.Properties properties) {
         // 26.x: eggs have their own textures, entity types are registered before items
-        return new SpawnEggItem(properties.spawnEgg(type.get()));
+        return new SpawnEggItem(properties.spawns(type.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG));
     }
 
     @Override
@@ -387,7 +387,7 @@ public final class FabricPlatform implements Platform {
         if (fluid.isEmpty()) {
             return new ItemStack(Items.BUCKET);
         }
-        Item bucket = fluid.getFluid().getBucket();
+        Item bucket = BuiltInRegistries.ITEM.getValue(fluid.getFluid().getBucket());
         return bucket == Items.AIR ? new ItemStack(Items.BUCKET) : new ItemStack(bucket);
     }
 

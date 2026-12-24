@@ -9,7 +9,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -53,8 +53,9 @@ public class RatCraftingTableScreen extends AbstractRecipeBookScreen<RatCrafting
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		this.extractRatTooltip(graphics);
 		// the grid only shows what the rat copies: greyed over the items
 		graphics.nextStratum();
 		for (int i = 0; i < 3; ++i) {
@@ -73,32 +74,32 @@ public class RatCraftingTableScreen extends AbstractRecipeBookScreen<RatCrafting
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractBackground(graphics, mouseX, mouseY, partialTicks);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 		int l = this.table.getCookProgressionScaled();
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos + 96, this.topPos + 39, 0, 211, l, 16, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos + 96, this.topPos + 39, 0, 211, l, 16, 256, 256);
 		if (this.table.hasRat()) {
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos + 8, this.topPos + 20, 176, 0, 21, 21, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos + 8, this.topPos + 20, 176, 0, 21, 21, 256, 256);
 		} else {
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos + 7, this.topPos + 40, 198, 0, 21, 21, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos + 7, this.topPos + 40, 198, 0, 21, 21, 256, 256);
 		}
 		if (!this.table.hasRecipe()) {
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos + 95, this.topPos + 38, 220, 0, 21, 21, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos + 95, this.topPos + 38, 220, 0, 21, 21, 256, 256);
 		}
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor graphics) {
 		String s = this.getTitle().getString();
 		graphics.text(this.font, s, this.imageWidth / 2 - this.font.width(s) / 2, 5, 0xFF404040, false);
 		graphics.text(this.font, this.playerInventory.getDisplayName().getString(), 8, this.imageHeight - 93, 0xFF404040, false);
 		graphics.text(this.font, Component.translatable(RatsLangConstants.CRAFTING_INPUT), 8, this.imageHeight - 125, 0xFF404040, false);
 	}
 
-	@Override
-	protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-		super.extractTooltip(graphics, mouseX, mouseY);
+	private void extractRatTooltip(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
 		if (!this.table.hasRat() && this.isHovering(6, 34, 25, 29, mouseX, mouseY)) {
 			graphics.setTooltipForNextFrame(this.font, this.font.split(Component.translatable(RatsLangConstants.CRAFTING_NEEDS_RAT), 200), mouseX, mouseY + 10);
 		}
@@ -117,7 +118,7 @@ public class RatCraftingTableScreen extends AbstractRecipeBookScreen<RatCrafting
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+		protected void extractContents(GuiGraphicsExtractor graphics) {
 			if (!RatCraftingTableScreen.this.shouldRenderButtons()) {
 				return;
 			}
@@ -129,7 +130,7 @@ public class RatCraftingTableScreen extends AbstractRecipeBookScreen<RatCrafting
 			if (!this.up) {
 				textureY += this.height;
 			}
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.getX(), this.getY(), textureX, textureY, this.width, this.height, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.getX(), this.getY(), textureX, textureY, this.width, this.height, 256, 256);
 		}
 	}
 }

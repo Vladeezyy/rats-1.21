@@ -306,7 +306,7 @@ public final class RatsEvents {
 			}
 			player.swing(hand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
 			level.setBlockAndUpdate(hit.getBlockPos(), Blocks.DIRT.defaultBlockState());
-			level.playSound(null, hit.getBlockPos(), SoundEvents.ROOTED_DIRT_BREAK, SoundSource.BLOCKS, 2.0F, 1.0F);
+			level.playSound(null, hit.getBlockPos(), SoundEvents.ROOTED_DIRT.breakSound().get().value(), SoundSource.BLOCKS, 2.0F, 1.0F);
 		}
 		ItemStack stack = player.getItemInHand(hand);
 		if (stack.getItem() instanceof RatStaffItem staff) {

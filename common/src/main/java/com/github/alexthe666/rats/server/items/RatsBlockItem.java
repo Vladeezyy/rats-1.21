@@ -20,8 +20,8 @@ import net.minecraft.world.level.block.Block;
 public class RatsBlockItem extends BlockItem {
 
 	public RatsBlockItem(Block block, Properties properties) {
-		// blocks worn as hats go on the head as a carved pumpkin does (equippable component, both loaders)
-		super(block, block instanceof WearableOnHead ? properties.equippableUnswappable(EquipmentSlot.HEAD) : properties);
+		// blocks worn as hats (the marbled cheese rat head) go on the head as a carved pumpkin does (equippable component, both loaders)
+		super(block, block instanceof WearableOnHead ? properties.equippableUnswappable(EquipmentSlot.HEAD).dispensed(com.github.alexthe666.rats.registry.RatsDispenserRegistry.RAT_HEAD) : properties);
 	}
 
 	@Override

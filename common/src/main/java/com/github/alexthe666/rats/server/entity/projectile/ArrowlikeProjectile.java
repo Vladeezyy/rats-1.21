@@ -1,4 +1,5 @@
 package com.github.alexthe666.rats.server.entity.projectile;
+import com.github.alexthe666.rats.server.misc.Clamp;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
@@ -192,7 +193,7 @@ public abstract class ArrowlikeProjectile extends Projectile {
 		super.onHitEntity(result);
 		Entity entity = result.getEntity();
 		float f = (float) this.getDeltaMovement().length();
-		int i = Mth.ceil(Mth.clamp((double) f * this.getBaseDamage(), 0.0D, 2.147483647E9D));
+		int i = Mth.ceil(Clamp.clamp((double) f * this.getBaseDamage(), 0.0D, 2.147483647E9D));
 
 		Entity entity1 = this.getOwner();
 		DamageSource damagesource;

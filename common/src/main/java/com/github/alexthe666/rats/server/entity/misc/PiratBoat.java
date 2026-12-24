@@ -103,7 +103,7 @@ public class PiratBoat extends Mob {
 
 	@Override
 	// NeoForge's sinkInFluid(WATER) called this: the boat does not sink
-	protected void goDownInWater() {
+	public void goDownInWater() {
 
 	}
 
@@ -187,7 +187,7 @@ public class PiratBoat extends Mob {
 	@Nullable
 	@Override
 	protected SoundEvent getHurtSound(DamageSource source) {
-		return SoundEvents.WOOD_BREAK;
+		return SoundEvents.WOOD.breakSound().get().value();
 	}
 
 	@Nullable

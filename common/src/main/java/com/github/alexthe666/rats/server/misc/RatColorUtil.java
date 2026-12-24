@@ -20,7 +20,7 @@ public class RatColorUtil {
 		if (color == DyeColor.WHITE) {
 			return new float[]{0.9019608F, 0.9019608F, 0.9019608F};
 		} else {
-			int afloatArgb = color.getTextureDiffuseColor();
+			int afloatArgb = net.minecraft.util.CommonColors.TEXTURE_TINT_COLORS.pick(color);
 		float[] afloat = {ARGB.red(afloatArgb) / 255.0F, ARGB.green(afloatArgb) / 255.0F, ARGB.blue(afloatArgb) / 255.0F};
 			return new float[]{afloat[0] * 0.75F, afloat[1] * 0.75F, afloat[2] * 0.75F};
 		}

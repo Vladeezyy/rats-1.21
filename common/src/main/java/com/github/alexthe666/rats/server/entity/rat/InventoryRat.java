@@ -1,4 +1,5 @@
 package com.github.alexthe666.rats.server.entity.rat;
+import com.github.alexthe666.rats.server.misc.Clamp;
 import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -248,7 +249,7 @@ public abstract class InventoryRat extends DiggingRat {
 	}
 
 	public RatCommand getCommand() {
-		return RatCommand.values()[Mth.clamp(this.getCommandInteger(), 0, RatCommand.values().length - 1)];
+		return RatCommand.values()[Clamp.clamp(this.getCommandInteger(), 0, RatCommand.values().length - 1)];
 	}
 
 	public void setCommand(RatCommand command) {

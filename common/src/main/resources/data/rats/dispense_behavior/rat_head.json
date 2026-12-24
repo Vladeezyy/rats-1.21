@@ -1,0 +1,8 @@
+[
+  {
+    "type": "rats:build_rat_golem"
+  },
+  {
+    "type": "minecraft:equip"
+  }
+]

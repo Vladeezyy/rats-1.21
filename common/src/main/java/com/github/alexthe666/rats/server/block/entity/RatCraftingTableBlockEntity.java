@@ -1,4 +1,5 @@
 package com.github.alexthe666.rats.server.block.entity;
+import com.github.alexthe666.rats.server.misc.Clamp;
 import net.minecraft.world.Containers;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -133,7 +134,7 @@ public class RatCraftingTableBlockEntity extends BlockEntity implements MenuProv
 			if (te.getRecipeUsed() != null && te.hasRat && te.cookTime < te.totalCookTime) {
 				te.cookTime++;
 			} else {
-				te.cookTime = Mth.clamp(te.cookTime - 2, 0, te.totalCookTime);
+				te.cookTime = Clamp.clamp(te.cookTime - 2, 0, te.totalCookTime);
 			}
 			// only with a recipe and a rat: progress past the half with a faster rat and no ingredients wiped the result slot
 			if (te.cookTime >= te.totalCookTime && te.getRecipeUsed() != null && te.hasRat) {
@@ -203,7 +204,7 @@ public class RatCraftingTableBlockEntity extends BlockEntity implements MenuProv
 				if (this.possibleRecipes.isEmpty()) {
 					flag.set(false);
 				} else {
-					this.selectedRecipeIndex = Mth.clamp(this.selectedRecipeIndex, 0, this.possibleRecipes.size() - 1);
+					this.selectedRecipeIndex = Clamp.clamp(this.selectedRecipeIndex, 0, this.possibleRecipes.size() - 1);
 					this.guideRecipe = Optional.of(this.possibleRecipes.get(this.selectedRecipeIndex));
 					this.guideResult = ItemStack.EMPTY;
 					if (!this.checkIfResultFits(this.getLevel(), this.guideRecipe)) {

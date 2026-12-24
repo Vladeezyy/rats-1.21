@@ -43,7 +43,7 @@ public class RatsItemRegistry {
 	//ratlantean arrow
 	//stick of cheese
 
-	public static final RegistryEntry<Item, Item> CHEESE = ITEMS.register("cheese", () -> new Item(Registrar.itemProps().food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.5F).build())));
+	public static final RegistryEntry<Item, Item> CHEESE = ITEMS.register("cheese", () -> new Item(Registrar.itemProps().dispensed(RatsDispenserRegistry.CHEESE).food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.5F).build())));
 	public static final RegistryEntry<Item, Item> RAW_RAT = ITEMS.register("raw_rat", () -> new Item(Registrar.itemProps().food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).build())));
 	public static final RegistryEntry<Item, Item> COOKED_RAT = ITEMS.register("cooked_rat", () -> new Item(Registrar.itemProps().food(new FoodProperties.Builder().nutrition(5).saturationModifier(0.6F).build())));
 	public static final RegistryEntry<Item, Item> RAT_PELT = ITEMS.register("rat_pelt", () -> new Item(Registrar.itemProps()));
@@ -72,7 +72,7 @@ public class RatsItemRegistry {
 	public static final RegistryEntry<Item, Item> RAT_BURGER = ITEMS.register("rat_burger", () -> new LoreTagItem(Registrar.itemProps().food(new FoodProperties.Builder().nutrition(8).saturationModifier(1.0F).build()), 1));
 	public static final RegistryEntry<Item, Item> RAT_SACK = ITEMS.register("rat_sack", () -> new RatSackItem(Registrar.itemProps().stacksTo(1)));
 	public static final RegistryEntry<Item, Item> RAT_ARROW = ITEMS.register("rat_arrow", () -> new RatArrowItem(Registrar.itemProps().stacksTo(1)));
-	public static final RegistryEntry<Item, Item> RAT_CAPTURE_NET = ITEMS.register("rat_capture_net", () -> new RatCaptureNetItem(Registrar.itemProps().stacksTo(1)));
+	public static final RegistryEntry<Item, Item> RAT_CAPTURE_NET = ITEMS.register("rat_capture_net", () -> new RatCaptureNetItem(Registrar.itemProps().dispensed(RatsDispenserRegistry.RAT_CAPTURE_NET).stacksTo(1)));
 	public static final RegistryEntry<Item, Item> FEATHERY_WING = ITEMS.register("feathery_wing", () -> new Item(Registrar.itemProps()));
 	public static final RegistryEntry<Item, Item> DRAGON_WING = ITEMS.register("dragon_wing", () -> new Item(Registrar.itemProps()));
 	public static final RegistryEntry<Item, Item> PLASTIC_WASTE = ITEMS.register("plastic_waste", () -> new Item(Registrar.itemProps()));
@@ -87,10 +87,10 @@ public class RatsItemRegistry {
 			.onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.WITHER, 2400), 0.3F))
 			.onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.SLOWNESS, 2400), 0.3F))
 			.onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.UNLUCK, 2400), 1.0F)).build())));
-	public static final RegistryEntry<Item, Item> PURIFYING_LIQUID = ITEMS.register("purifying_liquid", () -> new PurifyingLiquidItem(Registrar.itemProps().stacksTo(1), false));
-	public static final RegistryEntry<Item, Item> CRIMSON_FLUID = ITEMS.register("crimson_liquid", () -> new PurifyingLiquidItem(Registrar.itemProps().stacksTo(1), true));
+	public static final RegistryEntry<Item, Item> PURIFYING_LIQUID = ITEMS.register("purifying_liquid", () -> new PurifyingLiquidItem(Registrar.itemProps().dispensed(RatsDispenserRegistry.PURIFYING_LIQUID).stacksTo(1), false));
+	public static final RegistryEntry<Item, Item> CRIMSON_FLUID = ITEMS.register("crimson_liquid", () -> new PurifyingLiquidItem(Registrar.itemProps().dispensed(RatsDispenserRegistry.CRIMSON_LIQUID).stacksTo(1), true));
 	public static final RegistryEntry<Item, Item> PLAGUE_ESSENCE = ITEMS.register("plague_essence", () -> new LoreTagItem(Registrar.itemProps().rarity(Rarity.UNCOMMON), 1));
-	public static final RegistryEntry<Item, Item> PLAGUE_DOCTORATE = ITEMS.register("plague_doctorate", () -> new LoreTagItem(Registrar.itemProps().stacksTo(1).rarity(Rarity.UNCOMMON), 1));
+	public static final RegistryEntry<Item, Item> PLAGUE_DOCTORATE = ITEMS.register("plague_doctorate", () -> new LoreTagItem(Registrar.itemProps().dispensed(RatsDispenserRegistry.PLAGUE_DOCTORATE).stacksTo(1).rarity(Rarity.UNCOMMON), 1));
 	public static final RegistryEntry<Item, Item> HERB_BUNDLE = ITEMS.register("herb_bundle", () -> new PlagueHealerItem(Registrar.itemProps().compostable(net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders.COMPOSTABLE_MEDIUM_HIGH).food(new FoodProperties.Builder().nutrition(1).saturationModifier(0.1F).build()), 0.1F));
 	public static final RegistryEntry<Item, Item> TREACLE = ITEMS.register("treacle", () -> new PlagueHealerItem(Registrar.itemProps().food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.6F).build()), 0.25F));
 	public static final RegistryEntry<Item, Item> PLAGUE_LEECH = ITEMS.register("plague_leech", () -> new PlagueLeechItem(Registrar.itemProps()));
@@ -98,13 +98,13 @@ public class RatsItemRegistry {
 	public static final RegistryEntry<Item, Item> RAT_SKULL = ITEMS.register("rat_skull", () -> new LoreTagItem(Registrar.itemProps(), 1));
 	public static final RegistryEntry<Item, Item> GOLDEN_RAT_SKULL = ITEMS.register("golden_rat_skull", () -> new Item(Registrar.itemProps()));
 	public static final RegistryEntry<Item, Item> CORRUPT_RAT_SKULL = ITEMS.register("corrupt_rat_skull", () -> new Item(Registrar.itemProps()));
-	public static final RegistryEntry<Item, Item> PLAGUE_TOME = ITEMS.register("plague_tome", () -> new LoreTagItem(Registrar.itemProps().stacksTo(1).rarity(Rarity.RARE).fireResistant(), 2, true));
+	public static final RegistryEntry<Item, Item> PLAGUE_TOME = ITEMS.register("plague_tome", () -> new LoreTagItem(Registrar.itemProps().dispensed(RatsDispenserRegistry.PLAGUE_TOME).stacksTo(1).rarity(Rarity.RARE).fireResistant(), 2, true));
 	public static final RegistryEntry<Item, Item> PLAGUE_SCYTHE = ITEMS.register("plague_scythe", () -> new PlagueScytheItem(Registrar.itemProps().rarity(Rarity.RARE).fireResistant()));
 	public static final RegistryEntry<Item, Item> FILTH = ITEMS.register("filth", () -> new Item(Registrar.itemProps()));
 	public static final RegistryEntry<Item, Item> FILTH_CORRUPTION = ITEMS.register("filth_corruption", () -> new LoreTagItem(Registrar.itemProps().rarity(Rarity.RARE), 1));
 	public static final RegistryEntry<Item, Item> TANGLED_RAT_TAILS = ITEMS.register("tangled_rat_tails", () -> new Item(Registrar.itemProps().rarity(Rarity.RARE)));
 	public static final RegistryEntry<Item, Item> CHARGED_CREEPER_CHUNK = ITEMS.register("charged_creeper_chunk", () -> new Item(Registrar.itemProps().rarity(Rarity.UNCOMMON)));
-	public static final RegistryEntry<Item, Item> RATBOW_ESSENCE = ITEMS.register("ratbow_essence", () -> new RatbowEssenceItem(Registrar.itemProps()));
+	public static final RegistryEntry<Item, Item> RATBOW_ESSENCE = ITEMS.register("ratbow_essence", () -> new RatbowEssenceItem(Registrar.itemProps().dispensed(RatsDispenserRegistry.RATBOW_ESSENCE)));
 	public static final RegistryEntry<Item, Item> RAT_PAPERS = ITEMS.register("rat_papers", () -> new RatPapersItem(Registrar.itemProps().stacksTo(1)));
 	public static final RegistryEntry<Item, Item>[] RAT_HAMMOCKS = new RegistryEntry[16];
 	public static final RegistryEntry<Item, Item>[] RAT_TUBES = new RegistryEntry[16];
@@ -141,7 +141,7 @@ public class RatsItemRegistry {
 	public static final RegistryEntry<Item, Item> TOP_HAT = ITEMS.register("top_hat", () -> new HatItem(Registrar.itemProps().stacksTo(1), RatsArmorMaterialRegistry.TOP_HAT, 0));
 	public static final RegistryEntry<Item, Item> SANTA_HAT = ITEMS.register("santa_hat", () -> new HatItem(Registrar.itemProps().stacksTo(1), RatsArmorMaterialRegistry.SANTA_HAT, 0));
 	public static final RegistryEntry<Item, Item> HALO_HAT = ITEMS.register("halo_hat", () -> new HatItem(Registrar.itemProps().stacksTo(1), RatsArmorMaterialRegistry.HALO, 0));
-	public static final RegistryEntry<Item, Item> PARTY_HAT = ITEMS.register("party_hat", () -> new PartyHatItem(Registrar.itemProps().stacksTo(1).equippableUnswappable(net.minecraft.world.entity.EquipmentSlot.HEAD)));
+	public static final RegistryEntry<Item, Item> PARTY_HAT = ITEMS.register("party_hat", () -> new PartyHatItem(Registrar.itemProps().dispensed(RatsDispenserRegistry.HAT).stacksTo(1).equippableUnswappable(net.minecraft.world.entity.EquipmentSlot.HEAD)));
 	public static final RegistryEntry<Item, Item> PIRAT_HAT = ITEMS.register("pirat_hat", () -> new HatItem(Registrar.itemProps().stacksTo(1), RatsArmorMaterialRegistry.GENERIC_HAT, 0));
 	public static final RegistryEntry<Item, Item> RAT_KING_CROWN = ITEMS.register("rat_king_crown", () -> new HatItem(Registrar.itemProps().stacksTo(1).rarity(Rarity.RARE), RatsArmorMaterialRegistry.CROWN, 0));
 	public static final RegistryEntry<Item, Item> PLAGUE_DOCTOR_MASK = ITEMS.register("plague_doctor_mask", () -> new HatItem(Registrar.itemProps().stacksTo(1), RatsArmorMaterialRegistry.PLAGUE_MASK, 1));

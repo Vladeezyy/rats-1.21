@@ -1,5 +1,6 @@
 package com.github.alexthe666.rats.server.message;
 
+import com.github.alexthe666.rats.server.misc.Clamp;
 import net.minecraft.util.Mth;
 import net.minecraft.server.level.ServerPlayer;
 import com.github.alexthe666.rats.RatsMod;
@@ -70,7 +71,7 @@ public record SyncRatStaffPacket(int entityId, long pos, int facing, int control
 							case 4 ->//set radius home point
 								rat.setRadiusCenter(GlobalPos.of(player.level().dimension(), BlockPos.of(packet.pos())));
 							case 5 ->//set radius scale
-								rat.setRadius(Mth.clamp(packet.extraData(), 1, RatConfig.maxRatRadius));
+								rat.setRadius(Clamp.clamp(packet.extraData(), 1, RatConfig.maxRatRadius));
 							case 6 -> {//reset radius
 								rat.setRadiusCenter(null);
 								rat.setRadius(RatConfig.defaultRatRadius);

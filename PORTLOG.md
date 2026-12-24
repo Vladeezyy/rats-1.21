@@ -640,3 +640,56 @@ Not changed, for the record:
 - `RatTreeUtils.getLogsToBreak` is recursive (deep only for very large trees).
 - `MarblePileFeature` never faces its last direction (changing it would change world generation).
 - `RatTubeBlock` drops its item only when a player breaks it.
+
+## 2026-12-24 — 26.4 (branch `mc/26.4`, on `mc/26.3`)
+
+NeoForge 26.4.0.34-beta, Fabric API 0.169.4 (Loader 0.20.1), JEI 32.5.0.16, Jade 26.4.3, Rampart `1.1.0+26.4`, Loom 1.19.7,
+ModDevGradle 2.0.151. The jars are for 26.4 only (26.4.1 is not tested).
+
+### Data: `tools/port/convert_264.py`
+- Ratlantis: `interpolated` density functions → `upscale` with a cell size per axis; noise settings have no default block
+  any more, the material rule ends with stone.
+- The entity type tag `freeze_immune_entity_types` → `immune_to_freezing`.
+- Dispensers: `data/rats/dispense_behavior/*.json` with the mod's own behaviour types (`RatsDispenserRegistry`), the items
+  name theirs in `Properties.dispensed`. Dyes (for rats) get it through NeoForge's and Fabric's default component events
+  and fall back to dropping, as before. Spawn eggs need `.dispensed(SPAWN_EGG)` now.
+- The synesthesia post effect uses `core/screentriangle`.
+
+### Code
+- `tools/port/port_264.py` did the mechanical part: `Clamp.clamp` for the removed `Mth.clamp` (`Math.clamp` throws when the
+  minimum is over the maximum, e.g. the last index of an empty list), GUI methods that only get the graphics, `Slot`
+  sections.
+- `canBeAffected` is final: the poison resistance of the rat upgrades and of the mounts is in `addEffect` /
+  `forceAddEffect`.
+- The Ratlantis portal and the glowing translucent layer have one dynamic pipeline per stage of "Improved Transparency".
+- Renderers, screens, particle providers, tints and item model types are registry entries (`RegisterEvent` on NeoForge,
+  `BuiltInClientRegistries` on Fabric).
+- NeoForge menus send their extra data from the `MenuProvider`. The Fabric milk fluid has `Fluid.Properties`.
+
+### Bugs found and fixed
+- The strider mount overflowed the stack on its first tick: 26.4 calls `checkFallDamage` from `applyEffectsFromBlocks`,
+  which the mount's copy of the old strider code called back.
+- A flying rat would have collected fall distance (counted before `checkFallDamage` now): it is reset while it flies.
+- The scene test opened mod tabs with `selectTab`, which finds tabs of the open page only in 26.4: it drew the vanilla tab
+  instead. It opens the page now and checks the first item.
+
+### Tests
+- Self-test 109/109 on both loaders. Client scenes on both: `main` 10/10, `bugs` 40/40, `curdler` 20/20, `reports` 20/20 (with
+  the Ratlantis portal in "Improved Transparency"), all on Vulkan, `main` and `reports` also on OpenGL. `tools/nettest.sh` 12/12 on both.
+- Mixin targets, `OverrideCheck` and `ServerLinkCheck`: nothing new against 26.3.
+- Stress, NeoForge, `RATS=300 sh tools/stress.sh`, one after the other on a quiet machine, two rounds each (mean tick):
+
+  | | empty | 300 wolves | 300 working rats |
+  |---|---|---|---|
+  | 26.3 at 8.1.3.11 (before the audit), one round | 1.29 ms | 7.78 ms | 11.53 ms |
+  | 26.3 | 1.44 / 1.52 ms | 7.21 / 7.91 ms | 11.83 / 11.67 ms |
+  | 26.4 | 1.33 / 1.27 ms | 7.45 / 7.51 ms | 10.01 / 11.74 ms |
+
+  26.4 is not slower than 26.3; the 1.8 ms between its two rounds is the noise of this test. The audit changed nothing
+  measurable here: what it made cheaper (chefs, archeologists, ore doubling, combined upgrades, crafting tables, lanterns)
+  is not in this scene. The 26.3 numbers further up (2.23 ms wolves, 9.25 ms rats) are not comparable: 8.1.3.11 itself
+  measures 7.78 / 11.53 ms now.
+- FPS, NeoForge, `-Pscene=perf`, both on **OpenGL**, one round: 26.3 empty 64, 100 rats 54, 100 wolves 55; 26.4 62 / 49 / 51
+  (rats -2 % and -4 % against wolves). The empty stage and the wolves lose 2-4 FPS too, so most of the difference is the
+  game's (26.4 has "Improved Fog" on by default). 26.4 draws with Vulkan by default, which is held at 120 FPS on this
+  Mac: set `preferredGraphicsBackend:"opengl"` in `options.txt` for a comparison.

@@ -1,4 +1,5 @@
 package com.github.alexthe666.rats.server.world;
+import com.github.alexthe666.rats.server.misc.Clamp;
 import net.minecraft.world.entity.EntityReference;
 
 import net.minecraft.world.entity.SpawnPlacementTypes;
@@ -54,7 +55,7 @@ public class PlagueDoctorSpawner implements CustomSpawner {
 					this.spawnDelay = 24000;
 					if (level.getGameRules().get(GameRules.SPAWN_MOBS)) {
 						int i = this.spawnChance;
-						this.spawnChance = Mth.clamp(this.spawnChance + 25, 25, 75);
+						this.spawnChance = Clamp.clamp(this.spawnChance + 25, 25, 75);
 						data.setDoctorSpawnChance(this.spawnChance);
 						if (level.getRandom().nextInt(100) <= i && this.canSpawnDoctor(level)) {
 							this.spawnChance = 25;

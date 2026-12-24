@@ -1,0 +1,11 @@
+[
+  {
+    "type": "rats:special_dye_rat"
+  },
+  {
+    "type": "minecraft:equip_sulfur_cube"
+  },
+  {
+    "type": "minecraft:drop_item"
+  }
+]

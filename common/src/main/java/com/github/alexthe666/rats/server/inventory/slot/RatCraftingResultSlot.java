@@ -15,7 +15,7 @@ public class RatCraftingResultSlot extends HandlerSlot {
 	private int amountCrafted;
 
 	public RatCraftingResultSlot(ItemHandler handler, Player player, RatCraftingTableBlockEntity te, int slotIndex, int xPosition, int yPosition) {
-		super(handler, slotIndex, xPosition, yPosition);
+		super(handler, slotIndex, xPosition, yPosition, Section.RESULT);
 		this.table = te;
 		this.player = player;
 	}

@@ -1,4 +1,5 @@
 package com.github.alexthe666.rats.server.items;
+import com.github.alexthe666.rats.server.misc.Clamp;
 import net.minecraft.world.InteractionResult;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -43,7 +44,7 @@ public class RatFluteItem extends Item {
 		ItemStack stack = player.getItemInHand(hand);
 
 		int commandInt = ItemNbt.view(stack).getIntOr("Command", 0);
-		RatCommand ratCommand = RatCommand.values()[Mth.clamp(commandInt, 0, RatCommand.values().length - 1)];
+		RatCommand ratCommand = RatCommand.values()[Clamp.clamp(commandInt, 0, RatCommand.values().length - 1)];
 		if (player.isShiftKeyDown()) {
 			commandInt++;
 			if (commandInt > RatCommand.values().length - 1) {
@@ -51,7 +52,7 @@ public class RatFluteItem extends Item {
 			}
 			int newCommand = commandInt;
 			ItemNbt.update(stack, tag -> tag.putInt("Command", newCommand));
-			ratCommand = RatCommand.values()[Mth.clamp(commandInt, 0, RatCommand.values().length - 1)];
+			ratCommand = RatCommand.values()[Clamp.clamp(commandInt, 0, RatCommand.values().length - 1)];
 			level.playSound(player, player.blockPosition(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.NEUTRAL, 1.0F, 1.25F);
 			player.sendOverlayMessage(Component.translatable(RatsLangConstants.RAT_FLUTE_COMMAND, Component.translatable(ratCommand.getTranslateName())));
 		} else {
@@ -81,7 +82,7 @@ public class RatFluteItem extends Item {
 		tooltip.accept(Component.translatable("item.rats.rat_flute.desc0").withStyle(ChatFormatting.GRAY));
 		tooltip.accept(Component.translatable("item.rats.rat_flute.desc1").withStyle(ChatFormatting.GRAY));
 		if (ItemNbt.hasTag(stack)) {
-			RatCommand ratCommand = RatCommand.values()[Mth.clamp(ItemNbt.view(stack).getIntOr("Command", 0), 0, RatCommand.values().length - 1)];
+			RatCommand ratCommand = RatCommand.values()[Clamp.clamp(ItemNbt.view(stack).getIntOr("Command", 0), 0, RatCommand.values().length - 1)];
 			tooltip.accept(Component.translatable(RatsLangConstants.RAT_CURRENT_COMMAND, Component.translatable(ratCommand.getTranslateName())).withStyle(ChatFormatting.GRAY));
 		}
 	}

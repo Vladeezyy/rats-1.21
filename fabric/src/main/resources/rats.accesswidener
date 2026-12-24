@@ -21,7 +21,7 @@ accessible field net/minecraft/client/gui/Hud healthBlinkTime J
 accessible field net/minecraft/client/gui/Hud lastHealth I
 accessible field net/minecraft/client/gui/Hud lastHealthTime J
 accessible field net/minecraft/client/gui/Hud displayHealth I
-accessible field net/minecraft/client/gui/Hud random Lnet/minecraft/util/RandomSource;
+accessible field net/minecraft/client/gui/Hud healthExtractionRandom Lnet/minecraft/util/RandomSource;
 accessible class net/minecraft/client/gui/Hud$HeartType
 accessible field net/minecraft/server/level/ServerPlayer containerCounter I
 accessible method net/minecraft/server/level/ServerPlayer nextContainerCounter ()V

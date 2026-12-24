@@ -41,13 +41,12 @@ final class FabricMilk {
     }
 
     private static final class MilkFluid extends Fluid {
-        @Override
-        public Item getBucket() {
-            return Items.MILK_BUCKET;
+        private MilkFluid() {
+            super(Fluid.Properties.of().bucketItem(net.minecraft.references.ItemIds.MILK_BUCKET).explosionResistance(100.0F));
         }
 
         @Override
-        protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, Fluid fluid, Direction direction) {
+        protected boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, FluidState other, Direction direction) {
             return true;
         }
 
@@ -59,11 +58,6 @@ final class FabricMilk {
         @Override
         public int getTickDelay(LevelReader level) {
             return 5;
-        }
-
-        @Override
-        protected float getExplosionResistance() {
-            return 100.0F;
         }
 
         @Override
@@ -84,6 +78,11 @@ final class FabricMilk {
         @Override
         public boolean isSource(FluidState state) {
             return true;
+        }
+
+        @Override
+        public boolean isFalling(FluidState state) {
+            return false;
         }
 
         @Override

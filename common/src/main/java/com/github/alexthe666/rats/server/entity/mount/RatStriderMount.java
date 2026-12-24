@@ -104,12 +104,12 @@ public class RatStriderMount extends RatMountBase {
 	}
 
 	@Override
-	protected void checkFallDamage(double yDistance, boolean onGround, BlockState state, BlockPos pos) {
-		this.applyEffectsFromBlocks();
+	protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
+		// 26.4 calls this from applyEffectsFromBlocks
 		if (this.isInLava()) {
 			this.resetFallDistance();
 		} else {
-			super.checkFallDamage(yDistance, onGround, state, pos);
+			super.checkFallDamage(onGround, state, pos);
 		}
 	}
 

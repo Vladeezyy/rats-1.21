@@ -69,11 +69,11 @@ public class CheeseStaffScreen extends Screen {
 			RatsNetworkHandler.toServer(new SyncRatStaffPacket(this.rat.getId(), this.pos, Direction.UP, 7));
 			this.init();
 		}).bounds(i - maxLength / 2, j + 160, maxLength, 20).build());
-		((Button) this.renderables.get(0)).visible = !this.isNoInventoryAtPos();
-		((Button) this.renderables.get(1)).visible = !this.isNoInventoryAtPos();
-		((Button) this.renderables.get(2)).visible = this.rat.getHomePoint().isEmpty() || !this.rat.getHomePoint().get().pos().equals(this.pos);
-		((Button) this.renderables.get(3)).visible = this.rat.getHomePoint().isPresent();
-		((Button) this.renderables.get(4)).visible = this.rat.getDepositPos().isPresent() || this.rat.getPickupPos().isPresent();
+		((Button) this.renderables.get(0)).setVisible(!this.isNoInventoryAtPos());
+		((Button) this.renderables.get(1)).setVisible(!this.isNoInventoryAtPos());
+		((Button) this.renderables.get(2)).setVisible(this.rat.getHomePoint().isEmpty() || !this.rat.getHomePoint().get().pos().equals(this.pos));
+		((Button) this.renderables.get(3)).setVisible(this.rat.getHomePoint().isPresent());
+		((Button) this.renderables.get(4)).setVisible(this.rat.getDepositPos().isPresent() || this.rat.getPickupPos().isPresent());
 	}
 
 	private String getPosName() {
@@ -101,8 +101,8 @@ public class CheeseStaffScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float partialTicks) {
-		super.extractRenderState(graphics, x, y, partialTicks);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		int i = (this.width - 248) / 2 + 10;
 		int j = (this.height - 166) / 2 + 8;
 		if (this.rat != null) {

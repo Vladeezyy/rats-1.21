@@ -1,5 +1,6 @@
 package dev.vladeezyy.rats.fabric;
 
+import com.github.alexthe666.rats.registry.RatsDispenserRegistry;
 import com.github.alexthe666.rats.registry.RatsRecipeRegistry;
 import com.github.alexthe666.rats.ConfigHolder;
 import com.github.alexthe666.rats.RatConfig;
@@ -131,6 +132,8 @@ public final class RatsFabric implements ModInitializer {
         // server only for an accepted result (with FAIL the staff never reached the server: no deposit or pickup point)
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> RatsEvents.onRightClickBlock(player, level, hand, hit) == InteractionResult.FAIL
             ? (level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.FAIL) : InteractionResult.PASS);
+        net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents.MODIFY.register(context -> context.modify(RatsDispenserRegistry::isDye,
+            (components, lookup, item) -> RatsDispenserRegistry.addDyeBehavior(components, lookup)));
         ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !RatsEvents.onLivingDeath(entity));
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !RatsEvents.onIncomingDamage(entity, source, amount));
         ServerLevelEvents.LOAD.register((server, level) -> {

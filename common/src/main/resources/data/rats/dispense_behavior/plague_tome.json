@@ -1,0 +1,11 @@
+[
+  {
+    "type": "rats:summon_black_death"
+  },
+  {
+    "type": "minecraft:equip_sulfur_cube"
+  },
+  {
+    "type": "minecraft:drop_item"
+  }
+]

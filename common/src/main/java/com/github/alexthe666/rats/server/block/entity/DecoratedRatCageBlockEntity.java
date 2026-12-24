@@ -34,7 +34,7 @@ public class DecoratedRatCageBlockEntity extends BlockEntity {
 	}
 
 
-	public CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
+	public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.@NotNull Provider registries) {
 		return this.saveWithoutMetadata(registries);
 	}
 

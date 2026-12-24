@@ -37,7 +37,7 @@ import static dev.vladeezyy.rats.selftest.ClientScene.shot;
  */
 final class ReportScene {
   private static int ratId;
-  private static final net.minecraft.client.input.KeyEvent ENTER = new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0);
+  private static final net.minecraft.client.input.KeyEvent ENTER = new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0, false);
 
   private ReportScene() {}
 

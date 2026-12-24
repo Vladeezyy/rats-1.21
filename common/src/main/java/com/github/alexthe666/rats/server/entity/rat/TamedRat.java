@@ -984,12 +984,21 @@ public class TamedRat extends InventoryRat {
 		this.level().addFreshEntity(copy);
 	}
 
+	/** 26.4: canBeAffected is final (immunity is by entity type tags), the upgrades refuse the effect here */
+	public boolean resistsEffect(MobEffectInstance instance) {
+		return instance.getEffect() == MobEffects.POISON && (RatUpgradeUtils.hasUpgrade(this, RatsItemRegistry.RAT_UPGRADE_POISON.get()) || RatUpgradeUtils.hasUpgrade(this, RatsItemRegistry.RAT_UPGRADE_DAMAGE_PROTECTION.get()));
+	}
+
 	@Override
-	public boolean canBeAffected(MobEffectInstance instance) {
-		if (instance.getEffect() == MobEffects.POISON && (RatUpgradeUtils.hasUpgrade(this, RatsItemRegistry.RAT_UPGRADE_POISON.get()) || RatUpgradeUtils.hasUpgrade(this, RatsItemRegistry.RAT_UPGRADE_DAMAGE_PROTECTION.get()))) {
-			return false;
+	public boolean addEffect(MobEffectInstance instance, @Nullable Entity source) {
+		return !this.resistsEffect(instance) && super.addEffect(instance, source);
+	}
+
+	@Override
+	public void forceAddEffect(MobEffectInstance instance, @Nullable Entity source) {
+		if (!this.resistsEffect(instance)) {
+			super.forceAddEffect(instance, source);
 		}
-		return super.canBeAffected(instance);
 	}
 
 	@Override
@@ -1177,9 +1186,12 @@ public class TamedRat extends InventoryRat {
 	}
 
 	@Override
-	protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
+	protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
 		if (!this.hasFlightUpgrade()) {
-			super.checkFallDamage(y, onGround, state, pos);
+			super.checkFallDamage(onGround, state, pos);
+		} else {
+			// 26.4 counts the distance before this: it would hurt all at once when the upgrade is taken out
+			this.resetFallDistance();
 		}
 	}
 

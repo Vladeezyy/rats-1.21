@@ -24,7 +24,7 @@ public record FabricPlasticCondition(boolean enabled) implements ResourceConditi
     }
 
     @Override
-    public boolean test(@Nullable net.minecraft.resources.RegistryOps.RegistryInfoLookup registries) {
+    public boolean test(net.minecraft.core.HolderGetter.@Nullable Provider registries) {
         return RatConfig.plasticRecipes == this.enabled;
     }
 }

@@ -1,4 +1,5 @@
 package com.github.alexthe666.rats.server.block.entity;
+import com.github.alexthe666.rats.server.misc.Clamp;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 
@@ -50,7 +51,7 @@ public class RatTubeBlockEntity extends BlockEntity {
 		return ClientboundBlockEntityDataPacket.create(this, BlockEntity::getUpdateTag);
 	}
 
-	public CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
+	public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.@NotNull Provider registries) {
 		return this.saveWithoutMetadata(registries);
 	}
 
@@ -65,11 +66,11 @@ public class RatTubeBlockEntity extends BlockEntity {
                 rat.tubePathway = new AStar(new BlockPos(rat), target, 1000).getPath(world);
             }
             int max = rat.tubePathway.length - 1;
-            if(rat.currentTubeNode < max && rat.getDistanceSq(rat.tubePathway[Mth.clamp(rat.currentTubeNode, 0, max)]) < 2){
+            if(rat.currentTubeNode < max && rat.getDistanceSq(rat.tubePathway[Clamp.clamp(rat.currentTubeNode, 0, max)]) < 2){
                 rat.currentTubeNode++;
             }
             if(rat.tubePathway != null && max > 0){
-                BlockPos currentNode = rat.tubePathway[Mth.clamp(rat.currentTubeNode, 0, max)];
+                BlockPos currentNode = rat.tubePathway[Clamp.clamp(rat.currentTubeNode, 0, max)];
                 rat.getMoveControl().setWantedPosition(currentNode.getX() + 0.5D, currentNode.getY() + 0.25D, currentNode.getZ() + 0.5D, 1.0D);
             }
         }*/
@@ -101,7 +102,7 @@ public class RatTubeBlockEntity extends BlockEntity {
 		if (i == -1) {
 			opening = null;
 		} else {
-			opening = Direction.values()[Mth.clamp(i, 0, Direction.values().length - 1)];
+			opening = Direction.values()[Clamp.clamp(i, 0, Direction.values().length - 1)];
 		}
 		color = compound.getIntOr("TubeColor", 0);
 	}

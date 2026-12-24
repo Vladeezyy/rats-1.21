@@ -290,13 +290,13 @@ public final class RatsClientSetup {
 		sink.register(List.of(new BlockTintSource() {
 			@Override
 			public int color(BlockState state) {
-				return ARGB.opaque(DyeColor.WHITE.getFireworkColor());
+				return ARGB.opaque(net.minecraft.world.item.component.FireworkExplosion.DEFAULT_COLOR_TINTS.pick(DyeColor.WHITE));
 			}
 
 			@Override
 			public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
 				int meta = level.getBlockEntity(pos) instanceof RatTubeBlockEntity tube ? tube.getColor() : 0;
-				return ARGB.opaque(DyeColor.byId(meta).getFireworkColor());
+				return ARGB.opaque(net.minecraft.world.item.component.FireworkExplosion.DEFAULT_COLOR_TINTS.pick(DyeColor.byId(meta)));
 			}
 		}), RatsBlockRegistry.RAT_TUBE_COLOR.get());
 		sink.register(List.of(BlockTintSources.foliage()), RatlantisBlockRegistry.MARBLED_CHEESE_GRASS.get());

@@ -32,7 +32,7 @@ public class RatHoleBlockEntity extends BlockEntity {
 
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
+	public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.@NotNull Provider registries) {
 		return this.saveWithoutMetadata(registries);
 	}
 

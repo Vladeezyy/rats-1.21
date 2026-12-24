@@ -59,7 +59,6 @@
       "upper_bound": 256.0
     }
   },
-  "default_block": "minecraft:stone",
   "default_fluid": "minecraft:water",
   "disable_mob_generation": false,
   "legacy_random_source": false,
@@ -70,9 +69,7 @@
   },
   "noise_router": {
     "chunk_surface_level": {
-      "type": "minecraft:interpolated",
-      "cell_size_xz": 16,
-      "cell_size_y": 1,
+      "type": "minecraft:upscale",
       "input": {
         "type": "minecraft:find_top_surface",
         "cell_height": 8,
@@ -125,6 +122,18 @@
         },
         "lower_bound": 0,
         "upper_bound": 256.0
+      },
+      "x": {
+        "cell_size": 16,
+        "mode": "interpolate_linear"
+      },
+      "y": {
+        "cell_size": 1,
+        "mode": "interpolate_linear"
+      },
+      "z": {
+        "cell_size": 16,
+        "mode": "interpolate_linear"
       }
     },
     "continents": 0.0,
@@ -138,9 +147,7 @@
           "type": "minecraft:mul",
           "left": 0.64,
           "right": {
-            "type": "minecraft:interpolated",
-            "cell_size_xz": 4,
-            "cell_size_y": 8,
+            "type": "minecraft:upscale",
             "input": {
               "type": "minecraft:blend_density",
               "input": {
@@ -182,6 +189,18 @@
                   }
                 }
               }
+            },
+            "x": {
+              "cell_size": 4,
+              "mode": "interpolate_linear"
+            },
+            "y": {
+              "cell_size": 8,
+              "mode": "interpolate_linear"
+            },
+            "z": {
+              "cell_size": 4,
+              "mode": "interpolate_linear"
             }
           }
         }

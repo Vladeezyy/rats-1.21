@@ -55,11 +55,11 @@ public record RatlantisRuinFeature(Map<Identifier, Float> ruins, Identifier defa
 
 		for (Identifier entry : shuffledList) {
 			if (random.nextFloat() < config.ruins().get(entry)) {
-				structuretemplate = structuretemplatemanager.getOrCreate(entry);
+				structuretemplate = structuretemplatemanager.getOrEmpty(entry);
 				break;
 			}
 		}
-		if (structuretemplate == null) structuretemplate = structuretemplatemanager.getOrCreate(config.defaultRuin());
+		if (structuretemplate == null) structuretemplate = structuretemplatemanager.getOrEmpty(config.defaultRuin());
 
 		ChunkPos chunkpos = ChunkPos.containing(blockpos);
 		BoundingBox boundingbox = new BoundingBox(chunkpos.getMinBlockX() - 16, level.getMinY(), chunkpos.getMinBlockZ() - 16, chunkpos.getMaxBlockX() + 16, level.getMaxY(), chunkpos.getMaxBlockZ() + 16);

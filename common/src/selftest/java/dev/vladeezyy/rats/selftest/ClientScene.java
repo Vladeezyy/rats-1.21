@@ -204,11 +204,31 @@ public final class ClientScene {
   }
 
   private static void selectTab(Minecraft mc, net.minecraft.world.item.CreativeModeTab tab) {
-    if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen screen) {
+    if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen open) {
+      var screen = open;
       try {
-        var select = net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", net.minecraft.world.item.CreativeModeTab.class);
-        select.setAccessible(true);
-        select.invoke(screen, tab);
+        // 26.4's selectTab looks on the open page only. Fabric switches pages, NeoForge finds the page in the constructor
+        var selected = net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.class.getDeclaredField("selectedTab");
+        selected.setAccessible(true);
+        try {
+          int page = (int) screen.getClass().getMethod("getPage", net.minecraft.world.item.CreativeModeTab.class).invoke(screen, tab);
+          screen.getClass().getMethod("switchToPage", int.class).invoke(screen, page);
+          selected.set(null, tab);
+          var rebuild = net.minecraft.client.gui.screens.Screen.class.getDeclaredMethod("rebuildWidgets");
+          rebuild.setAccessible(true);
+          rebuild.invoke(screen);
+        } catch (NoSuchMethodException neoForge) {
+          selected.set(null, tab);
+          screen = new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), mc.options.operatorItemsTab().get());
+          mc.gui.setScreen(screen);
+        }
+        if (tab.getType() == net.minecraft.world.item.CreativeModeTab.Type.CATEGORY && !tab.getDisplayItems().isEmpty()) {
+          var first = tab.getDisplayItems().iterator().next();
+          boolean shown = selected.get(null) == tab && screen.getMenu().getSlot(0).getItem().is(first.getItem());
+          if (!shown) {
+            check("the creative tab " + tab.getDisplayName().getString() + " opens", false, selected.get(null) + ", first slot " + screen.getMenu().getSlot(0).getItem());
+          }
+        }
       } catch (ReflectiveOperationException e) {
         check("select the creative tab " + tab.getDisplayName().getString(), false, e);
       }
@@ -252,9 +272,14 @@ public final class ClientScene {
           selectTab(mc, tab);
           var key = BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tab);
           RatsMod.LOGGER.info("[scene] creative tab " + key);
-          if (key != null && (key.getNamespace().equals(RatsMod.MODID) || tab.getType() == net.minecraft.world.item.CreativeModeTab.Type.INVENTORY)) {
-            shot(mc, "bug_creative_" + key.getPath());
-          }
+        }
+      });
+      // 3 ticks later: a shot right after the click shows the tab before
+      at(t + 8 + k * 6, mc -> {
+        var tabs = net.minecraft.world.item.CreativeModeTabs.allTabs();
+        var key = index < tabs.size() ? BuiltInRegistries.CREATIVE_MODE_TAB.getKey(tabs.get(index)) : null;
+        if (key != null && (key.getNamespace().equals(RatsMod.MODID) || tabs.get(index).getType() == net.minecraft.world.item.CreativeModeTab.Type.INVENTORY)) {
+          shot(mc, "bug_creative_" + key.getPath());
         }
       });
     }
@@ -424,9 +449,9 @@ public final class ClientScene {
       check("a click on a chest with the staff opens the staff screen", screen, mc.gui.screen());
       if (screen) {
         var buttons = mc.gui.screen().children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.Button).map(c -> (net.minecraft.client.gui.components.Button) c).toList();
-        check("the staff screen offers the chest as a deposit point", !buttons.isEmpty() && buttons.get(0).visible, buttons.isEmpty() ? "no buttons" : buttons.get(0).getMessage().getString());
+        check("the staff screen offers the chest as a deposit point", !buttons.isEmpty() && buttons.get(0).isVisible(), buttons.isEmpty() ? "no buttons" : buttons.get(0).getMessage().getString());
         if (!buttons.isEmpty()) {
-          buttons.get(0).onPress(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0));
+          buttons.get(0).onPress(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0, false));
         }
       }
     });

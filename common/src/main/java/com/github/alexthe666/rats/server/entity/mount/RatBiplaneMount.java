@@ -1,5 +1,6 @@
 package com.github.alexthe666.rats.server.entity.mount;
 
+import com.github.alexthe666.rats.server.misc.Clamp;
 import dev.vladeezyy.rampart.client.model.AdvancedModelBox;
 import com.github.alexthe666.rats.registry.RatlantisEntityRegistry;
 import com.github.alexthe666.rats.registry.RatlantisItemRegistry;
@@ -172,7 +173,7 @@ public class RatBiplaneMount extends RatMountBase implements Plane {
 			float planeDist = (float) ((Math.abs(this.getDeltaMovement().x()) + Math.abs(this.getDeltaMovement().z())) * 6F);
 			this.incrementPlanePitch((float) (ydist) * 10);
 
-			this.setPlanePitch(Mth.clamp(this.getPlanePitch(), -60, 40));
+			this.setPlanePitch(Clamp.clamp(this.getPlanePitch(), -60, 40));
 			float plateau = 2;
 			if (this.getPlanePitch() > plateau) {
 				//down

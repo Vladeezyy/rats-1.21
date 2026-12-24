@@ -1,4 +1,5 @@
 package com.github.alexthe666.rats.server.entity.monster.boss;
+import com.github.alexthe666.rats.server.misc.Clamp;
 import net.minecraft.world.Difficulty;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -169,7 +170,7 @@ public class RatBaronPlane extends Mob implements Plane, AdjustsRatTail {
 			float planeDist = (float) ((Math.abs(this.getDeltaMovement().x()) + Math.abs(this.getDeltaMovement().z())) * 6F);
 			this.incrementPlanePitch((float) (ydist) * 10);
 
-			this.setPlanePitch(Mth.clamp(this.getPlanePitch(), -60, 40));
+			this.setPlanePitch(Clamp.clamp(this.getPlanePitch(), -60, 40));
 			float plateau = 2;
 			if (this.getPlanePitch() > plateau) {
 				//down

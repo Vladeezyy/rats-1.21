@@ -140,7 +140,7 @@ public class RatlantisToolItem {
 						if (tilled == null) {
 							continue;
 						}
-						level.playSound(player, pos, transform.sound().value(), SoundSource.BLOCKS, 1.0F, 1.0F);
+						transform.sound().ifPresent(sound -> level.playSound(player, pos, sound.value(), SoundSource.BLOCKS, 1.0F, 1.0F));
 						if (level instanceof ServerLevel serverLevel) {
 							BlockState old = level.getBlockState(pos);
 							transform.loot().ifPresent(table -> Block.dropFromBlockInteractLootTable(serverLevel, table, pos, old, level.getBlockEntity(pos), context.getItemInHand(), player,

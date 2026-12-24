@@ -1,4 +1,5 @@
 package com.github.alexthe666.rats.server.block;
+import com.github.alexthe666.rats.server.misc.Clamp;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 
@@ -354,7 +355,7 @@ public class RatTubeBlock extends BaseEntityBlock {
 		if (level.getBlockEntity(pos) != null && level.getBlockEntity(pos) instanceof RatTubeBlockEntity tube) {
 			color = tube.getColor();
 		}
-		Item item = RatsItemRegistry.RAT_TUBES[Mth.clamp(color, 0, 15)].get();
+		Item item = RatsItemRegistry.RAT_TUBES[Clamp.clamp(color, 0, 15)].get();
 		return new ItemStack(item);
 	}
 

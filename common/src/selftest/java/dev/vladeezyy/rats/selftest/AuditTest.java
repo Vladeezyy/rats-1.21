@@ -302,7 +302,7 @@ final class AuditTest {
       return hats > 0 && lost == 0 && again == 0;
     });
     SelfTest.check("audit: the drops of a rat hole can be asked for without its block entity", () -> {
-      Block.getDrops(RatsBlockRegistry.RAT_HOLE.get().defaultBlockState(), level, pos, null);
+      Block.getDrops(RatsBlockRegistry.RAT_HOLE.get().defaultBlockState(), level, pos, null, null, net.minecraft.world.item.ItemStack.EMPTY);
       return true;
     });
     SelfTest.check("audit: a mob filter with a broken id from a client is ignored, not an exception", () -> {

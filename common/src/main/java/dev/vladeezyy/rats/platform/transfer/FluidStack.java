@@ -107,7 +107,16 @@ public final class FluidStack {
     }
 
     public boolean is(Fluid fluid) {
-        return this.getFluid().isSame(fluid);
+        return same(this.getFluid(), fluid);
+    }
+
+    /** The same fluid, flowing or not (26.4 removed Fluid.isSame) */
+    public static boolean same(Fluid a, Fluid b) {
+        return still(a) == still(b);
+    }
+
+    private static Fluid still(Fluid fluid) {
+        return fluid instanceof net.minecraft.world.level.material.FlowingFluid flowing ? flowing.getSource().getType() : fluid;
     }
 
     /** Same fluid (NeoForge's isFluidEqual) */
@@ -128,7 +137,7 @@ public final class FluidStack {
         if (block != net.minecraft.world.level.block.Blocks.AIR) {
             return block.getName();
         }
-        return Component.translatable(this.fluid.getBucket().getDescriptionId());
+        return Component.translatable(BuiltInRegistries.ITEM.getValueOrThrow(this.fluid.getBucket()).getDescriptionId());
     }
 
     @Override

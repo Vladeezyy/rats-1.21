@@ -22,8 +22,6 @@ import net.fabricmc.fabric.api.client.recipe.v1.sync.ClientRecipeSynchronizedEve
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -32,7 +30,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.item.ItemTintSource;
-import net.minecraft.client.color.item.ItemTintSources;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
@@ -44,14 +42,12 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
-import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
-import net.minecraft.client.renderer.special.SpecialModelRenderers;
 import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -118,40 +114,40 @@ public final class RatsFabricClient implements ClientModInitializer {
         RatsClientSetup.registerItemModels(new RatsClientSetup.ItemModelSink() {
             @Override
             public void rangeProperty(Identifier id, MapCodec<? extends RangeSelectItemModelProperty> codec) {
-                RangeSelectItemModelProperties.ID_MAPPER.put(id, codec);
+                Registry.register(BuiltInClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, id, codec);
             }
 
             @Override
             public void conditionalProperty(Identifier id, MapCodec<? extends ConditionalItemModelProperty> codec) {
-                ConditionalItemModelProperties.ID_MAPPER.put(id, codec);
+                Registry.register(BuiltInClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, id, codec);
             }
 
             @Override
             public void tintSource(Identifier id, MapCodec<? extends ItemTintSource> codec) {
-                ItemTintSources.ID_MAPPER.put(id, codec);
+                Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, id, codec);
             }
 
             @Override
             public void specialRenderer(Identifier id, MapCodec<? extends SpecialModelRenderer.Unbaked<?>> codec) {
-                SpecialModelRenderers.ID_MAPPER.put(id, codec);
+                Registry.register(BuiltInClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, id, codec);
             }
         });
         RatsClientSetup.registerScreens(new RatsClientSetup.ScreenSink() {
             @Override
             public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void screen(MenuType<? extends M> type, MenuScreens.ScreenConstructor<M, U> constructor) {
-                MenuScreens.register(type, constructor);
+                Registry.register(BuiltInClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type), constructor);
             }
         });
         RatsClientSetup.registerLayerDefinitions((location, definition) -> ModelLayerRegistry.registerModelLayer(location, definition::get));
         RatsClientSetup.registerRenderers(new RatsClientSetup.RendererSink() {
             @Override
             public <E extends Entity> void entity(EntityType<? extends E> type, EntityRendererProvider<E> provider) {
-                EntityRendererRegistry.register(type, provider);
+                Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);
             }
 
             @Override
             public <B extends BlockEntity, S extends BlockEntityRenderState> void blockEntity(BlockEntityType<? extends B> type, BlockEntityRendererProvider<B, S> provider) {
-                BlockEntityRendererRegistry.register(type, provider);
+                Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), provider);
             }
         });
         RatsClientSetup.registerParticles(new RatsClientSetup.ParticleSink() {
@@ -177,7 +173,7 @@ public final class RatsFabricClient implements ClientModInitializer {
 
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> RatsClientEvents.onTooltip(stack, Minecraft.getInstance().player, lines));
         HudElementRegistry.attachElementAfter(VanillaHudElements.HEALTH_BAR, Identifier.fromNamespaceAndPath(RatsMod.MODID, "plague_hearts"),
-            (graphics, delta) -> RatsClientEvents.renderPlagueHearts(graphics));
+            graphics -> RatsClientEvents.renderPlagueHearts(graphics));
         LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, outline) -> {
             Minecraft minecraft = Minecraft.getInstance();
             return minecraft.level == null || !(minecraft.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit)

@@ -55,7 +55,7 @@ public class RatRaidCropsGoal extends RatMoveToBlockGoal {
 			double distance = this.rat.distanceToSqr(cropsPos.getX(), cropsPos.getY(), cropsPos.getZ());
 			if (distance < 3.5F) {
 				LootParams.Builder loot = new LootParams.Builder((ServerLevel) this.rat.level()).withParameter(LootContextParams.TOOL, ItemStack.EMPTY).withParameter(LootContextParams.ORIGIN, this.rat.position()).withLuck(1.0F);
-				List<ItemStack> drops = Block.getDrops(block, (ServerLevel) this.rat.level(), cropsPos, null);
+				List<ItemStack> drops = Block.getDrops(block, (ServerLevel) this.rat.level(), cropsPos, null, null, ItemStack.EMPTY);
 				if (drops.isEmpty()) {
 					this.stop();
 					return;

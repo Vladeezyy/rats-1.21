@@ -1,5 +1,6 @@
 package com.github.alexthe666.rats.server.entity.ai.navigation.control;
 
+import com.github.alexthe666.rats.server.misc.Clamp;
 import com.github.alexthe666.rats.server.entity.Plane;
 import com.github.alexthe666.rats.server.entity.rat.TamedRat;
 import net.minecraft.util.Mth;
@@ -18,7 +19,7 @@ public class PlaneMoveControl<T extends Mob & Plane> extends MoveControl {
 
 	public static float approach(float number, float max, float min) {
 		min = Math.abs(min);
-		return number < max ? Mth.clamp(number + min, number, max) : Mth.clamp(number - min, max, number);
+		return number < max ? Clamp.clamp(number + min, number, max) : Clamp.clamp(number - min, max, number);
 	}
 
 	public static float approachDegrees(float number, float max, float min) {

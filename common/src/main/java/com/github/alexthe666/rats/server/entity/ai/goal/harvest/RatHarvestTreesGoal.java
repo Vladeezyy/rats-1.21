@@ -146,7 +146,7 @@ public class RatHarvestTreesGoal extends BaseRatHarvestGoal {
 				this.breakingTime++;
 				int i = (int) ((float) this.breakingTime / 160.0F * 10.0F);
 				if (breakingTime % 10 == 0) {
-					this.rat.playSound(SoundEvents.WOOD_HIT, 1, 1);
+					this.rat.playSound(SoundEvents.WOOD.hitSound().get().value(), 1, 1);
 					this.rat.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1, 0.5F);
 				}
 				if (i != this.previousBreakProgress) {
@@ -155,7 +155,7 @@ public class RatHarvestTreesGoal extends BaseRatHarvestGoal {
 				}
 				if (this.breakingTime >= 160) {
 					this.rat.level().broadcastEntityEvent(this.rat, (byte) 86);
-					this.rat.playSound(SoundEvents.WOOD_BREAK, 1, 1);
+					this.rat.playSound(SoundEvents.WOOD.breakSound().get().value(), 1, 1);
 					this.breakingTime = 0;
 					this.previousBreakProgress = -1;
 					this.fellTree();

@@ -51,9 +51,22 @@ public abstract class RatMountBase extends PathfinderMob implements RatMount, Ad
 		this.goalSelector.setControlFlag(Goal.Flag.TARGET, flag);
 	}
 
+	/** The mount resists what its rat does */
+	private boolean resistsEffect(MobEffectInstance instance) {
+		TamedRat rat = this.getRat();
+		return rat != null && (rat.resistsEffect(instance) || !rat.canBeAffected(instance));
+	}
+
 	@Override
-	public boolean canBeAffected(MobEffectInstance instance) {
-		return this.getRat() != null ? this.getRat().canBeAffected(instance) : super.canBeAffected(instance);
+	public boolean addEffect(MobEffectInstance instance, @org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity source) {
+		return !this.resistsEffect(instance) && super.addEffect(instance, source);
+	}
+
+	@Override
+	public void forceAddEffect(MobEffectInstance instance, @org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity source) {
+		if (!this.resistsEffect(instance)) {
+			super.forceAddEffect(instance, source);
+		}
 	}
 
 	// the original let the mount despawn like any mob (128 blocks away, randomly past 32): the rat on it fell and died.
@@ -132,7 +145,10 @@ public abstract class RatMountBase extends PathfinderMob implements RatMount, Ad
 		} else {
 			if (rat != null) {
 				this.setTarget(rat.getTarget());
-				this.getLookControl().setLookAt(rat.getLookControl().getWantedX(), rat.getLookControl().getWantedY(), rat.getLookControl().getWantedZ());
+				net.minecraft.world.phys.Vec3 wanted = rat.getLookControl().getWantedPosition();
+				if (wanted != null) {
+					this.getLookControl().setLookAt(wanted.x(), wanted.y(), wanted.z());
+				}
 				rat.setYRot(this.getYRot());
 				rat.yRotO = this.getYRot();
 				rat.setYHeadRot(this.getYRot());

@@ -9,7 +9,7 @@ import dev.vladeezyy.rats.platform.transfer.FluidStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
@@ -64,29 +64,31 @@ public class AutoCurdlerScreen extends AbstractContainerScreen<AutoCurdlerMenu> 
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int x, int y, float partialTicks) {
-		super.extractBackground(graphics, x, y, partialTicks);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 		int i = (this.width - this.imageWidth) / 2;
 		int j = (this.height - this.imageHeight) / 2;
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 		int l = this.curdler.getCookProgressionScaled();
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, i + 63, j + 35, 176, 0, l + 1, 16, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, i + 63, j + 35, 176, 0, l + 1, 16, 256, 256);
 		int tankWidth = 24;
 		int tankHeight = 63;
 		int amount = Math.round((this.curdler.getFluidAmount() / (float) this.curdler.getTankCapacity()) * (tankHeight - 4));
 		extractFluidStack(graphics, i + 29, j + 73, tankWidth, amount, Platform.INSTANCE.milkFluid());
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, i + 29, j + 12, 0, 166, tankWidth, tankHeight, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, i + 29, j + 12, 0, 166, tankWidth, tankHeight, 256, 256);
 	}
 
 	// No title and no "Inventory": the original (and 1.21.1) overrides renderLabels without super, the milk tank of the
 	// texture covers both labels
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor graphics) {
 	}
 
 	@Override
-	protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-		super.extractTooltip(graphics, mouseX, mouseY);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
 		if (this.isHovering(29, 15, 24, 58, mouseX, mouseY)) {
 			String fluidName = new FluidStack(Platform.INSTANCE.milkFluid(), this.curdler.getTankCapacity()).getHoverName().getString();
 			String fluidSize = this.curdler.getFluidAmount() + " " + Component.translatable(RatsLangConstants.CURDLER_MB).getString();

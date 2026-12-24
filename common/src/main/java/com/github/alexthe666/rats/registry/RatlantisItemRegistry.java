@@ -46,10 +46,10 @@ public class RatlantisItemRegistry {
 	public static final RegistryEntry<Item, Item> ARCANE_TECHNOLOGY = ITEMS.register("arcane_technology", () -> new LoreTagItem(Registrar.itemProps().rarity(Rarity.RARE).fireResistant(), 2));
 	public static final RegistryEntry<Item, Item> ANCIENT_SAWBLADE = ITEMS.register("ancient_sawblade", () -> new Item(Registrar.itemProps().rarity(Rarity.RARE).fireResistant()));
 	public static final RegistryEntry<Item, Item> RATLANTEAN_FLAME = ITEMS.register("ratlantean_flame", () -> new RatlanteanFlameItem(Registrar.itemProps()));
-	public static final RegistryEntry<Item, Item> VIAL_OF_SENTIENCE = ITEMS.register("vial_of_sentience", () -> new VialOfSentienceItem(Registrar.itemProps().stacksTo(1).rarity(Rarity.RARE)));
+	public static final RegistryEntry<Item, Item> VIAL_OF_SENTIENCE = ITEMS.register("vial_of_sentience", () -> new VialOfSentienceItem(Registrar.itemProps().dispensed(RatsDispenserRegistry.VIAL_OF_SENTIENCE).stacksTo(1).rarity(Rarity.RARE)));
 	public static final RegistryEntry<Item, Item> PSIONIC_RAT_BRAIN = ITEMS.register("psionic_rat_brain", () -> new LoreTagItem(Registrar.itemProps().rarity(Rarity.RARE).fireResistant(), 2));
 	public static final RegistryEntry<Item, Item> PIRAT_CUTLASS = ITEMS.register("pirat_cutlass", () -> new PiratCutlassItem(Registrar.itemProps(), false));
-	public static final RegistryEntry<Item, Item> CHEESE_CANNONBALL = ITEMS.register("cheese_cannonball", () -> new LoreTagItem(Registrar.itemProps(), 1));
+	public static final RegistryEntry<Item, Item> CHEESE_CANNONBALL = ITEMS.register("cheese_cannonball", () -> new LoreTagItem(Registrar.itemProps().dispensed(RatsDispenserRegistry.CHEESE_CANNONBALL), 1));
 	public static final RegistryEntry<Item, Item> GHOST_PIRAT_HAT = ITEMS.register("ghost_pirat_hat", () -> new HatItem(Registrar.itemProps().stacksTo(1).fireResistant(), RatsArmorMaterialRegistry.GHOST_HAT, 0));
 	public static final RegistryEntry<Item, Item> GHOST_PIRAT_ECTOPLASM = ITEMS.register("ghost_pirat_ectoplasm", () -> new EctoplasmItem(Registrar.itemProps().fireResistant()));
 	public static final RegistryEntry<Item, Item> GHOST_PIRAT_CUTLASS = ITEMS.register("ghost_pirat_cutlass", () -> new PiratCutlassItem(Registrar.itemProps().fireResistant(), true));
@@ -65,8 +65,8 @@ public class RatlantisItemRegistry {
 
 	public static final RegistryEntry<Item, Item> PIRAT_SIGN = ITEMS.register("pirat_sign", () -> new StandingAndWallBlockItem(RatlantisBlockRegistry.PIRAT_SIGN.get(), RatlantisBlockRegistry.PIRAT_WALL_SIGN.get(), Direction.DOWN, Registrar.itemProps().cookingFuel(ContextIntProviders.COOKING_TIME_WOOD_ITEMS_LARGE).stacksTo(16).signText().useBlockDescriptionPrefix()));
 	public static final RegistryEntry<Item, Item> PIRAT_HANGING_SIGN = ITEMS.register("pirat_hanging_sign", () -> new HangingSignItem(RatlantisBlockRegistry.PIRAT_HANGING_SIGN.get(), RatlantisBlockRegistry.PIRAT_WALL_HANGING_SIGN.get(), Registrar.itemProps().cookingFuel(ContextIntProviders.COOKING_TIME_HANGING_SIGNS).stacksTo(16).signText().useBlockDescriptionPrefix()));
-	public static final RegistryEntry<Item, Item> PIRAT_BOAT = ITEMS.register("pirat_boat", () -> new BoatItem(RatlantisEntityRegistry.BOAT.get(), Registrar.itemProps().cookingFuel(ContextIntProviders.COOKING_TIME_BOATS).stacksTo(1)));
-	public static final RegistryEntry<Item, Item> PIRAT_CHEST_BOAT = ITEMS.register("pirat_chest_boat", () -> new BoatItem(RatlantisEntityRegistry.CHEST_BOAT.get(), Registrar.itemProps().cookingFuel(ContextIntProviders.COOKING_TIME_BOATS).stacksTo(1)));
+	public static final RegistryEntry<Item, Item> PIRAT_BOAT = ITEMS.register("pirat_boat", () -> new BoatItem(Registrar.itemProps().spawns(RatlantisEntityRegistry.BOAT.get()).cookingFuel(ContextIntProviders.COOKING_TIME_BOATS).stacksTo(1)));
+	public static final RegistryEntry<Item, Item> PIRAT_CHEST_BOAT = ITEMS.register("pirat_chest_boat", () -> new BoatItem(Registrar.itemProps().spawns(RatlantisEntityRegistry.CHEST_BOAT.get()).cookingFuel(ContextIntProviders.COOKING_TIME_BOATS).stacksTo(1)));
 
 	public static final RegistryEntry<Item, Item> RAT_UPGRADE_ARCHEOLOGIST = ITEMS.register("rat_upgrade_archeologist", () -> new ArcheologistRatUpgradeItem(Registrar.itemProps()));
 	public static final RegistryEntry<Item, Item> RAT_UPGRADE_AUTOMATON_MOUNT = ITEMS.register("rat_upgrade_automaton_mount", () -> new MountRatUpgradeItem<>(Registrar.itemProps(), 2, 2, RatlantisEntityRegistry.RAT_MOUNT_AUTOMATON));

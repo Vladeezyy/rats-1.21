@@ -170,7 +170,8 @@ public class PlagueDoctor extends AbstractVillager implements RangedAttackMob {
 
 			if (this.tickCount % 4 == 0) {
 				this.munchCounter++;
-				this.playSound(stack.has(net.minecraft.core.component.DataComponents.CONSUMABLE) ? stack.get(net.minecraft.core.component.DataComponents.CONSUMABLE).sound().value() : net.minecraft.sounds.SoundEvents.GENERIC_EAT.value(), 0.75F, 1.0F + (this.getRandom().nextFloat() - this.getRandom().nextFloat()) * 0.4F);
+				var consumable = stack.get(net.minecraft.core.component.DataComponents.CONSUMABLE);
+				this.playSound((consumable == null ? java.util.Optional.<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>>empty() : consumable.sound()).orElse(net.minecraft.sounds.SoundEvents.GENERIC_EAT).value(), 0.75F, 1.0F + (this.getRandom().nextFloat() - this.getRandom().nextFloat()) * 0.4F);
 				this.gameEvent(GameEvent.EAT);
 				this.level().broadcastEntityEvent(this, (byte) 77);
 			}

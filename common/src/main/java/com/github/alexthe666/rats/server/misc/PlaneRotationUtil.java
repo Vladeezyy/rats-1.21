@@ -1,5 +1,6 @@
 package com.github.alexthe666.rats.server.misc;
 
+import com.github.alexthe666.rats.server.misc.Clamp;
 import dev.vladeezyy.rampart.client.model.basic.BasicModelPart;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -41,7 +42,7 @@ public class PlaneRotationUtil {
 	public void calculateChainSwingBuffer(float maxAngle, int bufferTime, float angleDecrement, float divisor, LivingEntity entity) {
 		this.prevYawVariation = this.yawVariation;
 		if (!compareDouble(entity.yBodyRot, entity.yBodyRotO) && Mth.abs(this.yawVariation) < maxAngle) {
-			this.yawVariation += Mth.clamp((entity.yBodyRotO - entity.yBodyRot) / divisor, -maxAngle, maxAngle);
+			this.yawVariation += Clamp.clamp((entity.yBodyRotO - entity.yBodyRot) / divisor, -maxAngle, maxAngle);
 		}
 		if (this.yawVariation > angleDecrement) {
 			if (this.yawTimer > bufferTime) {
@@ -69,7 +70,7 @@ public class PlaneRotationUtil {
 	public void calculateChainPitchBuffer(float maxAngle, int bufferTime, float angleDecrement, float divisor, LivingEntity entity) {
 		this.prevPitchVariation = this.pitchVariation;
 		if (!compareDouble(entity.getXRot(), entity.xRotO) && Mth.abs(this.pitchVariation) < maxAngle) {
-			this.pitchVariation += Mth.clamp((entity.xRotO - entity.getXRot()) / divisor, -maxAngle, maxAngle);
+			this.pitchVariation += Clamp.clamp((entity.xRotO - entity.getXRot()) / divisor, -maxAngle, maxAngle);
 		}
 		if (this.pitchVariation > angleDecrement) {
 			if (this.pitchTimer > bufferTime) {
@@ -109,7 +110,7 @@ public class PlaneRotationUtil {
 			return;
 		}
 		if (!compareDouble(entity.getXRot(), entity.xRotO) && Mth.abs(this.pitchVariation) < maxAngle) {
-			this.pitchVariation += Mth.clamp((entity.xRotO - entity.getXRot()) / divisor, -maxAngle, maxAngle);
+			this.pitchVariation += Clamp.clamp((entity.xRotO - entity.getXRot()) / divisor, -maxAngle, maxAngle);
 		}
 		if (this.pitchVariation > angleDecrement) {
 			if (this.pitchTimer > bufferTime) {
@@ -148,7 +149,7 @@ public class PlaneRotationUtil {
 		this.prevYawVariation = this.yawVariation;
 
 		if (!compareDouble(entity.yBodyRot, entity.yBodyRotO) && Mth.abs(this.yawVariation) < maxAngle) {
-			this.yawVariation += Mth.clamp((entity.yBodyRotO - entity.yBodyRot) / divisor, -maxAngle, maxAngle);
+			this.yawVariation += Clamp.clamp((entity.yBodyRotO - entity.yBodyRot) / divisor, -maxAngle, maxAngle);
 		}
 		if (this.yawVariation > angleDecrement) {
 			if (this.yawTimer > bufferTime) {

@@ -284,7 +284,7 @@ public abstract class AbstractRat extends TamableAnimal implements IAnimatedEnti
 				p = ParticleTypes.HEART;
 			}
 			if (type == 5) {
-				p = ParticleTypes.ITEM_SNOWBALL;
+				p = new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM, net.minecraft.world.item.Items.SNOWBALL);
 			}
 			for (int i = 0; i < 9; ++i) {
 				double d0 = this.getRandom().nextGaussian() * 0.02D;

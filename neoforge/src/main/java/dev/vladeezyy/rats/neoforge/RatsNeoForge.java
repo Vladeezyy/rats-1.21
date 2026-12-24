@@ -1,5 +1,6 @@
 package dev.vladeezyy.rats.neoforge;
 
+import com.github.alexthe666.rats.registry.RatsDispenserRegistry;
 import com.github.alexthe666.rats.ConfigHolder;
 import com.github.alexthe666.rats.RatConfig;
 import com.github.alexthe666.rats.RatsMod;
@@ -92,6 +93,8 @@ public final class RatsNeoForge {
         bus.addListener(RatsNeoForge::registerCapabilities);
         bus.addListener((EntityAttributeCreationEvent event) -> RatsEntitySetup.registerAttributes(event::put));
         bus.addListener(RatsNeoForge::registerSpawnPlacements);
+        bus.addListener((net.neoforged.neoforge.event.ModifyDefaultComponentsEvent event) -> event.modifyMatching((item, components) -> RatsDispenserRegistry.isDye(item),
+            (components, context, item) -> RatsDispenserRegistry.addDyeBehavior(components, context)));
         bus.addListener(RatsNeoForge::addRatlantisDatapack);
         bus.addListener((BuildCreativeModeTabContentsEvent event) ->
             RatsCreativeTabRegistry.addToVanillaTabs(event.getTabKey(), event.hasPermissions(), stack -> event.accept(stack)));

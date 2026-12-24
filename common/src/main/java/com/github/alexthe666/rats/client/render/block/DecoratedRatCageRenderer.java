@@ -63,10 +63,10 @@ public class DecoratedRatCageRenderer extends StateBlockEntityRenderer<Decorated
 		stack.rotate(Axis.YP.rotationDegrees(f));
 		ItemStack containedItem = entity.getLevel() != null ? entity.getContainedItem() : ItemStack.EMPTY;
 		if (containedItem.getItem() instanceof RatIglooItem iglooItem) {
-			submit(collector, stack, this.igloo, TEXTURE_RAT_IGLOO, light, overlay, iglooItem.color.getTextureDiffuseColor());
+			submit(collector, stack, this.igloo, TEXTURE_RAT_IGLOO, light, overlay, net.minecraft.util.CommonColors.TEXTURE_TINT_COLORS.pick(iglooItem.color));
 		}
 		if (containedItem.getItem() instanceof RatHammockItem hammockItem) {
-			submit(collector, stack, this.hammock, TEXTURE_RAT_HAMMOCK, light, overlay, hammockItem.color.getTextureDiffuseColor());
+			submit(collector, stack, this.hammock, TEXTURE_RAT_HAMMOCK, light, overlay, net.minecraft.util.CommonColors.TEXTURE_TINT_COLORS.pick(hammockItem.color));
 		}
 		if (containedItem.is(RatsItemRegistry.RAT_WATER_BOTTLE.get())) {
 			submit(collector, stack, this.waterBottle, TEXTURE_RAT_WATER_BOTTLE, light, overlay, -1);

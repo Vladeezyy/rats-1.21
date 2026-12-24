@@ -1,6 +1,6 @@
 package com.github.alexthe666.rats.client.gui;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import com.github.alexthe666.rats.RatsMod;
 import com.github.alexthe666.rats.server.inventory.JuryRiggedRatUpgradeMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -20,11 +20,11 @@ public class JuryRiggedRatUpgradeScreen extends AbstractContainerScreen<JuryRigg
 
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 		int i = (this.width - this.imageWidth) / 2;
 		int j = (this.height - this.imageHeight) / 2;
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 0, 0, this.imageWidth, 35, 256, 256);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j + 35, 0, 126, this.imageWidth, 96, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, i, j, 0, 0, this.imageWidth, 35, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, i, j + 35, 0, 126, this.imageWidth, 96, 256, 256);
 	}
 }

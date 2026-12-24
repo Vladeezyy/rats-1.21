@@ -1,7 +1,7 @@
 package com.github.alexthe666.rats.client.gui;
 
 import net.minecraft.util.ARGB;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import com.github.alexthe666.rats.RatsMod;
 import com.github.alexthe666.rats.client.util.EntityRenderingUtil;
 import com.github.alexthe666.rats.server.entity.rat.RatCommand;
@@ -80,18 +80,22 @@ public class RatScreen extends AbstractContainerScreen<RatMenu> {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		super.extractBackground(graphics);
 		int k = (this.width - this.imageWidth) / 2;
 		int l = (this.height - this.imageHeight) / 2;
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE_BACKDROP, k - 8, l, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE_BACKDROP, k - 8, l, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 		EntityRenderingUtil.drawEntityOnScreen(graphics, k + 42, l + 64, 70, k + 51 - (float) mouseX, l + 75 - 50 - (float) mouseY, this.rat, false);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, k - 8, l, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, k + 52, l + 20, this.rat.isMale() ? 0 : 16, 209, 16, 16, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, k - 8, l, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, k + 52, l + 20, this.rat.isMale() ? 0 : 16, 209, 16, 16, 256, 256);
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
 		graphics.text(this.font, this.getTitle(), this.imageWidth / 2 - this.font.width(this.getTitle()) / 2, 6, 0xFF404040, false);
 
 		Component commandDesc = Component.translatable(RatsLangConstants.RAT_CURRENT_COMMAND);

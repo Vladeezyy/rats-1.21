@@ -9,11 +9,13 @@ import com.github.alexthe666.rats.server.items.RatlantisArmorItem;
 import com.github.alexthe666.rats.server.misc.RegistryAccessHolder;
 import com.google.common.reflect.TypeToken;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.client.particle.ParticleResources;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -26,11 +28,13 @@ import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemMode
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
+import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.Entity;
@@ -55,21 +59,17 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
-import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
-import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 import java.util.function.Function;
 
@@ -81,41 +81,9 @@ public final class RatsNeoForgeClient {
 
     public RatsNeoForgeClient(IEventBus bus) {
         RegistryAccessHolder.setClientLevel(() -> Minecraft.getInstance().level);
-        bus.addListener((RegisterMenuScreensEvent event) -> RatsClientSetup.registerScreens(new RatsClientSetup.ScreenSink() {
-            @Override
-            public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void screen(MenuType<? extends M> type, MenuScreens.ScreenConstructor<M, U> constructor) {
-                event.register(type, constructor);
-            }
-        }));
+        bus.addListener(RatsNeoForgeClient::registerClientEntries);
         bus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) -> RatsClientSetup.registerLayerDefinitions(event::registerLayerDefinition));
-        bus.addListener((EntityRenderersEvent.RegisterRenderers event) -> RatsClientSetup.registerRenderers(new RatsClientSetup.RendererSink() {
-            @Override
-            public <E extends Entity> void entity(EntityType<? extends E> type, EntityRendererProvider<E> provider) {
-                event.registerEntityRenderer(type, provider);
-            }
-
-            @Override
-            public <B extends BlockEntity, S extends BlockEntityRenderState> void blockEntity(BlockEntityType<? extends B> type, BlockEntityRendererProvider<B, S> provider) {
-                event.registerBlockEntityRenderer(type, provider);
-            }
-        }));
-        bus.addListener((RegisterParticleProvidersEvent event) -> RatsClientSetup.registerParticles(new RatsClientSetup.ParticleSink() {
-            @Override
-            public <T extends ParticleOptions> void sprite(ParticleType<T> type, Function<SpriteSet, ParticleProvider<T>> registration) {
-                event.registerSpriteSet(type, registration::apply);
-            }
-
-            @Override
-            public <T extends ParticleOptions> void special(ParticleType<T> type, ParticleProvider<T> provider) {
-                event.registerSpecial(type, provider);
-            }
-        }));
         bus.addListener((RegisterColorHandlersEvent.BlockTintSources event) -> RatsClientSetup.registerBlockTints(event::register));
-        // item model properties, tints and special renderers: each kind has its own NeoForge registration event
-        bus.addListener((RegisterRangeSelectItemModelPropertyEvent event) -> RatsClientSetup.registerItemModels(itemModels(event::register, null, null, null)));
-        bus.addListener((RegisterConditionalItemModelPropertyEvent event) -> RatsClientSetup.registerItemModels(itemModels(null, event::register, null, null)));
-        bus.addListener((RegisterColorHandlersEvent.ItemTintSources event) -> RatsClientSetup.registerItemModels(itemModels(null, null, event::register, null)));
-        bus.addListener((RegisterSpecialModelRendererEvent event) -> RatsClientSetup.registerItemModels(itemModels(null, null, null, event::register)));
         bus.addListener(RatsNeoForgeClient::attachRenderLayers);
         bus.addListener(RatsNeoForgeClient::registerRenderStateModifiers);
         bus.addListener(RatsNeoForgeClient::registerClientExtensions);
@@ -136,8 +104,8 @@ public final class RatsNeoForgeClient {
             }
         });
         game.addListener((ItemTooltipEvent event) -> RatsClientEvents.onTooltip(event.getItemStack(), event.getEntity(), event.getToolTip()));
-        game.addListener(EventPriority.LOWEST, (RenderGuiLayerEvent.Post event) -> {
-            if (event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH)) {
+        game.addListener(EventPriority.LOWEST, (RenderHudLayerEvent.Post event) -> {
+            if (event.getName().equals(VanillaHudLayers.PLAYER_HEALTH)) {
                 RatsClientEvents.renderPlagueHearts(event.getGuiGraphics());
             }
         });
@@ -158,35 +126,66 @@ public final class RatsNeoForgeClient {
         game.addListener((RecipesReceivedEvent event) -> ClientRecipes.received(event.getRecipeMap().values().stream().map(holder -> holder.value()).toList()));
     }
 
-    private static RatsClientSetup.ItemModelSink itemModels(
-        RangeSink range, ConditionalSink conditional, TintSink tint, SpecialSink special) {
-        return new RatsClientSetup.ItemModelSink() {
-            @Override
-            public void rangeProperty(Identifier id, MapCodec<? extends RangeSelectItemModelProperty> codec) {
-                if (range != null) range.register(id, codec);
-            }
+    /** 26.4: renderers, screens, particle providers and item model types are registries, filled in RegisterEvent */
+    private static void registerClientEntries(RegisterEvent event) {
+        ResourceKey<? extends Registry<?>> key = event.getRegistryKey();
+        if (key == ClientRegistries.MENU_SCREEN) {
+            RatsClientSetup.registerScreens(new RatsClientSetup.ScreenSink() {
+                @Override
+                public <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void screen(MenuType<? extends M> type, MenuScreens.ScreenConstructor<M, U> constructor) {
+                    event.register(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type), () -> constructor);
+                }
+            });
+        } else if (key == ClientRegistries.ENTITY_RENDERER || key == ClientRegistries.BLOCK_ENTITY_RENDERER) {
+            // register() ignores the entries of any registry but the event's
+            RatsClientSetup.registerRenderers(new RatsClientSetup.RendererSink() {
+                @Override
+                public <E extends Entity> void entity(EntityType<? extends E> type, EntityRendererProvider<E> provider) {
+                    event.register(ClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type), () -> provider);
+                }
 
-            @Override
-            public void conditionalProperty(Identifier id, MapCodec<? extends ConditionalItemModelProperty> codec) {
-                if (conditional != null) conditional.register(id, codec);
-            }
+                @Override
+                public <B extends BlockEntity, S extends BlockEntityRenderState> void blockEntity(BlockEntityType<? extends B> type, BlockEntityRendererProvider<B, S> provider) {
+                    event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), () -> provider);
+                }
+            });
+        } else if (key == ClientRegistries.PARTICLE_PROVIDER) {
+            RatsClientSetup.registerParticles(new RatsClientSetup.ParticleSink() {
+                @Override
+                public <T extends ParticleOptions> void sprite(ParticleType<T> type, Function<SpriteSet, ParticleProvider<T>> registration) {
+                    this.special(type, ParticleResources.instantiateSpriteParticleRegistration(type, registration::apply));
+                }
 
-            @Override
-            public void tintSource(Identifier id, MapCodec<? extends ItemTintSource> codec) {
-                if (tint != null) tint.register(id, codec);
-            }
+                @Override
+                public <T extends ParticleOptions> void special(ParticleType<T> type, ParticleProvider<T> provider) {
+                    event.register(ClientRegistries.PARTICLE_PROVIDER, BuiltInRegistries.PARTICLE_TYPE.getKey(type), () -> provider);
+                }
+            });
+        } else if (key == ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE || key == ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE
+            || key == ClientRegistries.ITEM_TINT_SOURCE_TYPE || key == ClientRegistries.SPECIAL_MODEL_RENDERER_TYPE) {
+            RatsClientSetup.registerItemModels(new RatsClientSetup.ItemModelSink() {
+                @Override
+                public void rangeProperty(Identifier id, MapCodec<? extends RangeSelectItemModelProperty> codec) {
+                    event.register(ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE, id, () -> codec);
+                }
 
-            @Override
-            public void specialRenderer(Identifier id, MapCodec<? extends SpecialModelRenderer.Unbaked<?>> codec) {
-                if (special != null) special.register(id, codec);
-            }
-        };
+                @Override
+                public void conditionalProperty(Identifier id, MapCodec<? extends ConditionalItemModelProperty> codec) {
+                    event.register(ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, id, () -> codec);
+                }
+
+                @Override
+                public void tintSource(Identifier id, MapCodec<? extends ItemTintSource> codec) {
+                    event.register(ClientRegistries.ITEM_TINT_SOURCE_TYPE, id, () -> codec);
+                }
+
+                @Override
+                public void specialRenderer(Identifier id, MapCodec<? extends SpecialModelRenderer.Unbaked<?>> codec) {
+                    event.register(ClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, id, () -> codec);
+                }
+            });
+        }
     }
-
-    private interface RangeSink { void register(Identifier id, MapCodec<? extends RangeSelectItemModelProperty> codec); }
-    private interface ConditionalSink { void register(Identifier id, MapCodec<? extends ConditionalItemModelProperty> codec); }
-    private interface TintSink { void register(Identifier id, MapCodec<? extends ItemTintSource> codec); }
-    private interface SpecialSink { void register(Identifier id, MapCodec<? extends SpecialModelRenderer.Unbaked<?>> codec); }
 
     /** The plague flag and the hidden player hat (mask) go into every living render state after extraction */
     private static void registerRenderStateModifiers(RegisterRenderStateModifiersEvent event) {

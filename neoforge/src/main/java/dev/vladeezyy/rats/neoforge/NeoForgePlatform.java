@@ -156,7 +156,7 @@ public final class NeoForgePlatform implements Platform {
     @Override
     public Item spawnEgg(Supplier<? extends EntityType<? extends Mob>> type, int background, int highlight, Item.Properties properties) {
         // 26.x: eggs have their own textures, entity types are registered before items
-        return new SpawnEggItem(properties.spawnEgg(type.get()));
+        return new SpawnEggItem(properties.spawns(type.get()).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG));
     }
 
     @Override
@@ -176,7 +176,28 @@ public final class NeoForgePlatform implements Platform {
 
     @Override
     public void openMenu(ServerPlayer player, MenuProvider provider, Consumer<RegistryFriendlyByteBuf> extraData) {
-        player.openMenu(provider, extraData);
+        // 26.4: the provider itself writes the extra data
+        player.openMenu(new MenuProvider() {
+            @Override
+            public net.minecraft.network.chat.Component getDisplayName() {
+                return provider.getDisplayName();
+            }
+
+            @Override
+            public AbstractContainerMenu createMenu(int containerId, net.minecraft.world.entity.player.Inventory inventory, net.minecraft.world.entity.player.Player opener) {
+                return provider.createMenu(containerId, inventory, opener);
+            }
+
+            @Override
+            public boolean shouldTriggerClientSideContainerClosingOnOpen() {
+                return provider.shouldTriggerClientSideContainerClosingOnOpen();
+            }
+
+            @Override
+            public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+                extraData.accept(buffer);
+            }
+        });
     }
 
     @Override
@@ -271,7 +292,7 @@ public final class NeoForgePlatform implements Platform {
         } else if (fluid.is(Fluids.LAVA)) {
             return new ItemStack(Items.LAVA_BUCKET);
         }
-        return fluid.getFluid().getFluidType().getBucket(new net.neoforged.neoforge.fluids.FluidStack(fluid.getFluid(), fluid.getAmount()));
+        return fluid.getFluid().getBucket(new net.neoforged.neoforge.fluids.FluidStack(fluid.getFluid(), fluid.getAmount()));
     }
 
     @Override

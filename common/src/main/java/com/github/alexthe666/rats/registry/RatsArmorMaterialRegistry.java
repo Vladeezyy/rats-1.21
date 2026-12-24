@@ -64,7 +64,7 @@ public final class RatsArmorMaterialRegistry {
 	 * Rats (no equipment asset); durability only for the materials that had it (the hats of the original had none)
 	 */
 	public static Item.Properties hat(Item.Properties properties, ArmorMaterial material) {
-		Item.Properties hat = properties.attributes(material.createAttributes(ArmorType.HELMET))
+		Item.Properties hat = properties.dispensed(RatsDispenserRegistry.HAT).attributes(material.createAttributes(ArmorType.HELMET))
 				.enchantable(material.enchantmentValue())
 				.repairable(material.repairIngredient())
 				.component(DataComponents.EQUIPPABLE, Equippable.builder(ArmorType.HELMET.getSlot()).setEquipSound(material.equipSound()).setDamageOnHurt(material.durability() > 0).build());

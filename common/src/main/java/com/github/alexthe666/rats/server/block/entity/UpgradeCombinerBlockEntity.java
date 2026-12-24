@@ -1,4 +1,5 @@
 package com.github.alexthe666.rats.server.block.entity;
+import com.github.alexthe666.rats.server.misc.Clamp;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 
@@ -259,7 +260,7 @@ public class UpgradeCombinerBlockEntity extends BaseContainerBlockEntity impleme
 				te.cookTime = 0;
 			}
 		} else if (!te.isBurning() && te.cookTime > 0) {
-			te.cookTime = Mth.clamp(te.cookTime - 2, 0, te.totalCookTime);
+			te.cookTime = Clamp.clamp(te.cookTime - 2, 0, te.totalCookTime);
 		}
 	}
 

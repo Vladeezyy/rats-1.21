@@ -1,4 +1,5 @@
 package com.github.alexthe666.rats.server.entity.mount;
+import com.github.alexthe666.rats.server.misc.Clamp;
 import net.minecraft.world.entity.animal.chicken.ChickenSoundVariants;
 import net.minecraft.server.level.ServerLevel;
 
@@ -54,7 +55,7 @@ public class RatChickenMount extends RatMountBase {
 		this.oFlap = this.wingRotation;
 		this.oFlapSpeed = this.destPos;
 		this.destPos = (float) ((double) this.destPos + (double) (this.onGround() ? -1 : 4) * 0.3D);
-		this.destPos = Mth.clamp(this.destPos, 0.0F, 1.0F);
+		this.destPos = Clamp.clamp(this.destPos, 0.0F, 1.0F);
 		if (!this.onGround() && this.wingRotDelta < 1.0F) {
 			this.wingRotDelta = 1.0F;
 		}
@@ -69,19 +70,19 @@ public class RatChickenMount extends RatMountBase {
 	}
 
 	protected SoundEvent getAmbientSound() {
-		return SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound().value();
+		return SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound().map(net.minecraft.core.Holder::value).orElse(null);
 	}
 
 	protected SoundEvent getHurtSound(DamageSource damageSourceIn) {
-		return SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds().hurtSound().value();
+		return SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds().hurtSound().map(net.minecraft.core.Holder::value).orElse(null);
 	}
 
 	protected SoundEvent getDeathSound() {
-		return SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds().deathSound().value();
+		return SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds().deathSound().map(net.minecraft.core.Holder::value).orElse(null);
 	}
 
 	protected void playStepSound(BlockPos pos, BlockState state) {
-		this.playSound(SoundEvents.CHICKEN_STEP.value(), 0.15F, 1.0F);
+		SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds().stepSound().ifPresent(sound -> this.playSound(sound.value(), 0.15F, 1.0F));
 	}
 
 	@Override

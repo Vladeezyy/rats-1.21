@@ -62,7 +62,7 @@ public class RatCageWheelBlockEntity extends DecoratedRatCageBlockEntity {
 		this.useTicks = compound.getIntOr("UseTicks", 0);
 		this.dismountCooldown = compound.getIntOr("DismountCooldown", 0);
 		if (Values.contains(compound, "Energy")) {
-			this.energyStorage.deserializeNBT(compound.lookup(), Values.get(compound, "Energy"));
+			this.energyStorage.deserializeNBT(Values.get(compound, "Energy"));
 		}
 	}
 

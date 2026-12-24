@@ -71,7 +71,7 @@ public class RatTrapBlockEntity extends BlockEntity {
 
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
+	public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider registries) {
 		return this.saveWithoutMetadata(registries);
 	}
 

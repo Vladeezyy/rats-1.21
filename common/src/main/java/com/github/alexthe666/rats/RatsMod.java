@@ -6,7 +6,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.flag.FeatureFlagSet;
 import com.mojang.serialization.Codec;
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import net.minecraft.world.level.gamerules.GameRuleTypeVisitor;
 import net.minecraft.world.level.gamerules.GameRuleType;
 import net.minecraft.world.level.gamerules.GameRuleCategory;
@@ -36,7 +35,7 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FlowerPotBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
@@ -62,8 +61,8 @@ public final class RatsMod {
 	public static final Rarity RATLANTIS_SPECIAL = Platform.INSTANCE.ratlantisRarity();
 	public static final MobCategory RATS = Platform.INSTANCE.ratsCategory();
 
-	public static final BlockSetType PIRAT_WOOD_SET = BlockSetType.register(new BlockSetType(Identifier.fromNamespaceAndPath(MODID, "pirat").toString(), true, true, true, BlockSetType.PressurePlateSensitivity.EVERYTHING, SoundType.NETHER_WOOD, SoundEvents.NETHER_WOOD_DOOR_CLOSE, SoundEvents.NETHER_WOOD_DOOR_OPEN, SoundEvents.NETHER_WOOD_TRAPDOOR_CLOSE, SoundEvents.NETHER_WOOD_TRAPDOOR_OPEN, SoundEvents.NETHER_WOOD_PRESSURE_PLATE_CLICK_OFF, SoundEvents.NETHER_WOOD_PRESSURE_PLATE_CLICK_ON, SoundEvents.NETHER_WOOD_BUTTON_CLICK_OFF, SoundEvents.NETHER_WOOD_BUTTON_CLICK_ON));
-	public static final WoodType PIRAT_WOOD_TYPE = WoodType.register(new WoodType(Identifier.fromNamespaceAndPath(MODID, "pirat").toString(), PIRAT_WOOD_SET, SoundType.NETHER_WOOD, SoundType.NETHER_WOOD_HANGING_SIGN, SoundEvents.NETHER_WOOD_FENCE_GATE_CLOSE, SoundEvents.NETHER_WOOD_FENCE_GATE_OPEN));
+	public static final BlockSetType PIRAT_WOOD_SET = new BlockSetType(true, true, true, BlockSetType.PressurePlateSensitivity.EVERYTHING, BlockSoundSets.NETHER_WOOD, SoundEvents.NETHER_WOOD_DOOR_CLOSE, SoundEvents.NETHER_WOOD_DOOR_OPEN, SoundEvents.NETHER_WOOD_TRAPDOOR_CLOSE, SoundEvents.NETHER_WOOD_TRAPDOOR_OPEN, SoundEvents.NETHER_WOOD_PRESSURE_PLATE_CLICK_OFF, SoundEvents.NETHER_WOOD_PRESSURE_PLATE_CLICK_ON, SoundEvents.NETHER_WOOD_BUTTON_CLICK_OFF, SoundEvents.NETHER_WOOD_BUTTON_CLICK_ON);
+	public static final WoodType PIRAT_WOOD_TYPE = new WoodType(Identifier.fromNamespaceAndPath(MODID, "pirat").toString(), PIRAT_WOOD_SET, BlockSoundSets.NETHER_WOOD, BlockSoundSets.NETHER_WOOD_HANGING_SIGN, SoundEvents.NETHER_WOOD_FENCE_GATE_CLOSE, SoundEvents.NETHER_WOOD_FENCE_GATE_OPEN);
 
 	// 26.x: game rules are registry entries with snake_case ids (1.21.1: doRatSpawning, doPiperSpawning, doPlagueDoctorSpawning)
 	public static final Registrar<GameRule<?>> GAME_RULES = Registrar.create(Registries.GAME_RULE, MODID);
@@ -72,7 +71,7 @@ public final class RatsMod {
 	public static final RegistryEntry<GameRule<?>, GameRule<Boolean>> SPAWN_PLAGUE_DOCTORS = booleanRule("do_plague_doctor_spawning");
 
 	private static RegistryEntry<GameRule<?>, GameRule<Boolean>> booleanRule(String name) {
-		return GAME_RULES.register(name, () -> new GameRule<>(GameRuleCategory.SPAWNING, GameRuleType.BOOL, BoolArgumentType.bool(), GameRuleTypeVisitor::visitBoolean, Codec.BOOL, value -> value ? 1 : 0, true, FeatureFlagSet.of()));
+		return GAME_RULES.register(name, () -> new GameRule<>(GameRuleCategory.SPAWNING, GameRuleType.BOOL, net.minecraft.commands.arguments.BooleanArgument.INSTANCE, GameRuleTypeVisitor::visitBoolean, Codec.BOOL, value -> value ? 1 : 0, true, FeatureFlagSet.of()));
 	}
 
 	/** A Rats spawning rule of the level (true where the level has no rules, e.g. during world generation) */
@@ -98,7 +97,7 @@ public final class RatsMod {
 			RatsSoundRegistry.SOUNDS, RatsEffectRegistry.MOB_EFFECTS, RatsParticleRegistry.PARTICLES,
 			RatsBlockRegistry.BLOCKS, RatlantisBlockRegistry.BLOCKS, RatsBlockEntityRegistry.BLOCK_ENTITIES, RatlantisBlockEntityRegistry.BLOCK_ENTITIES,
 			RatsEntityRegistry.ENTITIES, RatlantisEntityRegistry.ENTITIES, RatsItemRegistry.ITEMS, RatlantisItemRegistry.ITEMS,
-			RatsLootRegistry.CONDITIONS, RatsMenuRegistry.MENUS, RatsVillagerRegistry.POIS, RatsVillagerRegistry.PROFESSIONS,
+			RatsLootRegistry.CONDITIONS, RatsDispenserRegistry.TYPES, RatsMenuRegistry.MENUS, RatsVillagerRegistry.POIS, RatsVillagerRegistry.PROFESSIONS,
 			RatsRecipeRegistry.RECIPES, RatsRecipeRegistry.SERIALIZERS, RatsCreativeTabRegistry.TABS,
 			RatlantisFeatureRegistry.FEATURES, RatlantisFeatureRegistry.PROCESSORS, RatlantisFeatureRegistry.TRUNK_PLACERS);
 		RatsDataSerializerRegistry.register();
@@ -115,7 +114,6 @@ public final class RatsMod {
 		RatsUpgradeConflictRegistry.init();
 		{
 			RatsCauldronRegistry.init();
-			RatsDispenserRegistry.init();
 
 
 			// 26.x: the party hat is washed by the cauldron_can_remove_dye tag and dyed by recipe/party_hat_dyed.json

@@ -1,5 +1,6 @@
 package com.github.alexthe666.rats.server.world;
 
+import com.github.alexthe666.rats.server.misc.Clamp;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.level.portal.TeleportTransition;
 import com.github.alexthe666.rats.registry.RatlantisBlockRegistry;
@@ -111,7 +112,7 @@ public class RatlantisTeleporter {
 		double maxX = Math.min(2.9999872E7D, border.getMaxX() - 16.0D);
 		double maxZ = Math.min(2.9999872E7D, border.getMaxZ() - 16.0D);
 		double coordinateDifference = DimensionType.getTeleportationScale(entity.level().dimensionType(), level.dimensionType());
-		BlockPos blockpos = BlockPos.containing(Mth.clamp(entity.getX() * coordinateDifference, minX, maxX), entity.getY(), Mth.clamp(entity.getZ() * coordinateDifference, minZ, maxZ));
+		BlockPos blockpos = BlockPos.containing(Clamp.clamp(entity.getX() * coordinateDifference, minX, maxX), entity.getY(), Clamp.clamp(entity.getZ() * coordinateDifference, minZ, maxZ));
 		return this.getOrMakePortal(blockpos).map(rectangle -> {
 			EntityDimensions dimensions = entity.getDimensions(entity.getPose());
 			BlockPos corner = rectangle.minCorner;

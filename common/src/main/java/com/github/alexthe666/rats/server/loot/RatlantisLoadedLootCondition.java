@@ -19,4 +19,14 @@ public class RatlantisLoadedLootCondition implements LootItemCondition {
 	public MapCodec<RatlantisLoadedLootCondition> codec() {
 		return CODEC;
 	}
+
+	/** Depends on the kill or the world, never known in advance */
+	@Override
+	public Boolean constantValue(ConstantConditionEvaluationContext context) {
+		return null;
+	}
+
+	@Override
+	public void validate(net.minecraft.world.level.storage.loot.ValidationContext context) {
+	}
 }

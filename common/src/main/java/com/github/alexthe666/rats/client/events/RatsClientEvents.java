@@ -1,6 +1,7 @@
 package com.github.alexthe666.rats.client.events;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import com.github.alexthe666.rats.server.misc.Clamp;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.world.entity.Entity;
 import com.github.alexthe666.rats.RatConfig;
 import com.github.alexthe666.rats.RatsMod;
@@ -223,9 +224,9 @@ public final class RatsClientEvents {
 		int healthLast = gui.displayHealth;
 		if (RatConfig.singleRowPlagueHearts) {
 			//heart overlays cast to long, so have to do the same in this case
-			gui.random.setSeed(gui.getGuiTicks() * 312871L);
+			gui.healthExtractionRandom.setSeed(gui.getGuiTicks() * 312871L);
 		} else {
-			gui.random.setSeed(gui.getGuiTicks() * 312871);
+			gui.healthExtractionRandom.setSeed(gui.getGuiTicks() * 312871);
 		}
 
 		AttributeInstance attrMaxHealth = player.getAttribute(Attributes.MAX_HEALTH);
@@ -251,7 +252,7 @@ public final class RatsClientEvents {
 			int x = left + currentHeart % 10 * 8;
 			int y = RatConfig.singleRowPlagueHearts ? top : top - currentHeart / 10 * rowHeight;
 			if (health + absorption <= 4) {
-				y += gui.random.nextInt(2);
+				y += gui.healthExtractionRandom.nextInt(2);
 			}
 
 			if (currentHeart < healthAmount && currentHeart == regen) {
@@ -259,7 +260,7 @@ public final class RatsClientEvents {
 			}
 
 			if (!RatConfig.singleRowPlagueHearts) {
-				graphics.blit(RenderPipelines.GUI_TEXTURED, PLAGUE_HEART_TEXTURE, x, y, 0, emptyHeartYPos, 9, 9, 256, 256);
+				graphics.blit(GuiPipeline.TEXTURED, PLAGUE_HEART_TEXTURE, x, y, 0, emptyHeartYPos, 9, 9, 256, 256);
 			}
 			int fullHealth = currentHeart * 2;
 			//absorption hearts
@@ -267,20 +268,20 @@ public final class RatsClientEvents {
 				int k2 = fullHealth - health * 2;
 				if (k2 < absorption) {
 					boolean halfHeart = k2 + 1 == absorption;
-					graphics.blit(RenderPipelines.GUI_TEXTURED, PLAGUE_HEART_TEXTURE, x, y, halfHeart ? 9 : 0, heartYPos, 9, 9, 256, 256);
+					graphics.blit(GuiPipeline.TEXTURED, PLAGUE_HEART_TEXTURE, x, y, halfHeart ? 9 : 0, heartYPos, 9, 9, 256, 256);
 				}
 			}
 
 			//blinking hearts
 			if (highlight && fullHealth < healthLast) {
 				boolean halfHeart = fullHealth + 1 == healthLast;
-				graphics.blit(RenderPipelines.GUI_TEXTURED, PLAGUE_HEART_TEXTURE, x, y, halfHeart ? 9 : 0, heartYPos, 9, 9, 256, 256);
+				graphics.blit(GuiPipeline.TEXTURED, PLAGUE_HEART_TEXTURE, x, y, halfHeart ? 9 : 0, heartYPos, 9, 9, 256, 256);
 			}
 
 			//normal hearts
 			if (fullHealth < health) {
 				boolean halfHeart = fullHealth + 1 == health;
-				graphics.blit(RenderPipelines.GUI_TEXTURED, PLAGUE_HEART_TEXTURE, x, y, halfHeart ? 9 : 0, heartYPos, 9, 9, 256, 256);
+				graphics.blit(GuiPipeline.TEXTURED, PLAGUE_HEART_TEXTURE, x, y, halfHeart ? 9 : 0, heartYPos, 9, 9, 256, 256);
 			}
 		}
 	}
@@ -297,8 +298,8 @@ public final class RatsClientEvents {
 	public static float[] ratlantisFogColor(Camera camera, float partialTick) {
 		ClientLevel level = Minecraft.getInstance().level;
 		if (level != null && level.dimension().equals(RatlantisDimensionRegistry.DIMENSION_KEY)) {
-			float f12 = Mth.clamp(Mth.cos(timeOfDay(level.getDefaultClockTime(), partialTick) * ((float) Math.PI * 2F)) * 2.0F + 0.5F, 0.0F, 1.0F);
-			if (camera.getFluidInCamera() != net.minecraft.world.level.material.FogType.WATER) {
+			float f12 = Clamp.clamp(Mth.cos(timeOfDay(level.getDefaultClockTime(), partialTick) * ((float) Math.PI * 2F)) * 2.0F + 0.5F, 0.0F, 1.0F);
+			if (camera.getFogType() != net.minecraft.world.level.material.FogType.WATER) {
 				return new float[]{f12, f12, f12 * 0.7F};
 			}
 		}
