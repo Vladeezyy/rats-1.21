@@ -141,7 +141,7 @@ public class RatsItemRegistry {
 	public static final RegistryEntry<Item, Item> TOP_HAT = ITEMS.register("top_hat", () -> new HatItem(Registrar.itemProps().stacksTo(1), RatsArmorMaterialRegistry.TOP_HAT, 0));
 	public static final RegistryEntry<Item, Item> SANTA_HAT = ITEMS.register("santa_hat", () -> new HatItem(Registrar.itemProps().stacksTo(1), RatsArmorMaterialRegistry.SANTA_HAT, 0));
 	public static final RegistryEntry<Item, Item> HALO_HAT = ITEMS.register("halo_hat", () -> new HatItem(Registrar.itemProps().stacksTo(1), RatsArmorMaterialRegistry.HALO, 0));
-	public static final RegistryEntry<Item, Item> PARTY_HAT = ITEMS.register("party_hat", () -> new PartyHatItem(Registrar.itemProps().stacksTo(1)));
+	public static final RegistryEntry<Item, Item> PARTY_HAT = ITEMS.register("party_hat", () -> new PartyHatItem(Registrar.itemProps().stacksTo(1).equippableUnswappable(net.minecraft.world.entity.EquipmentSlot.HEAD)));
 	public static final RegistryEntry<Item, Item> PIRAT_HAT = ITEMS.register("pirat_hat", () -> new HatItem(Registrar.itemProps().stacksTo(1), RatsArmorMaterialRegistry.GENERIC_HAT, 0));
 	public static final RegistryEntry<Item, Item> RAT_KING_CROWN = ITEMS.register("rat_king_crown", () -> new HatItem(Registrar.itemProps().stacksTo(1).rarity(Rarity.RARE), RatsArmorMaterialRegistry.CROWN, 0));
 	public static final RegistryEntry<Item, Item> PLAGUE_DOCTOR_MASK = ITEMS.register("plague_doctor_mask", () -> new HatItem(Registrar.itemProps().stacksTo(1), RatsArmorMaterialRegistry.PLAGUE_MASK, 1));
