@@ -1,7 +1,7 @@
 # Rats for Minecraft 1.21.1 and 26.x (unofficial port)
 
 An unofficial port of [Rats](https://www.curseforge.com/minecraft/mc-mods/rats) 8.1.3 (Forge 1.20.1) by Alexthe666 and
-GizmoTheMoonPig to Minecraft **1.21.1, 26.1.2, 26.2 and 26.3** for **NeoForge** and **Fabric**.
+GizmoTheMoonPig to Minecraft **1.21.1, 26.1.2, 26.2, 26.3 and 26.4** for **NeoForge** and **Fabric**.
 
 [![License LGPL-3.0](https://img.shields.io/badge/license-LGPL--3.0-blue)](LICENSE)
 
@@ -16,12 +16,13 @@ Get the jar for your Minecraft version and loader from the [releases](https://gi
 Every version needs **[Rampart](https://github.com/Vladeezyy/rampart)** (our library with the model and animation code
 the original took from Citadel); Fabric also needs [Fabric API](https://modrinth.com/mod/fabric-api).
 
+- **26.4**: NeoForge 26.4.0.34-beta+, Fabric Loader 0.20.1+ (Fabric API 0.169.4+26.4), Java 25
 - **26.3**: NeoForge 26.3.0.94+, Fabric Loader 0.19.5+ (Fabric API 0.164.0+26.3), Java 25
 - **26.2**: NeoForge 26.2.0.93+, Fabric Loader 0.19.5+ (Fabric API 0.161.0+26.2), Java 25
 - **26.1.2**: NeoForge 26.1.2+, Fabric Loader 0.19.5+ (Fabric API 0.155.3+26.1.2), Java 25
 - **1.21.1**: NeoForge 21.1.197+, Fabric Loader 0.16.14+ (Fabric API 0.116.17+1.21.1), Java 21
 
-The source of each version is on its branch: `main` (1.21.1), `mc/26.1.2`, `mc/26.2`, `mc/26.3`.
+The source of each version is on its branch: `main` (1.21.1), `mc/26.1.2`, `mc/26.2`, `mc/26.3`, `mc/26.4`.
 
 ## Requirements
 
@@ -194,12 +195,13 @@ Jar для своей версии Minecraft и загрузчика — на с
 Для каждой версии нужен **[Rampart](https://github.com/Vladeezyy/rampart)** (наша библиотека с кодом моделей и
 анимаций, который оригинал брал из Citadel); на Fabric ещё [Fabric API](https://modrinth.com/mod/fabric-api).
 
+- **26.4**: NeoForge 26.4.0.34-beta+, Fabric Loader 0.20.1+ (Fabric API 0.169.4+26.4), Java 25
 - **26.3**: NeoForge 26.3.0.94+, Fabric Loader 0.19.5+ (Fabric API 0.164.0+26.3), Java 25
 - **26.2**: NeoForge 26.2.0.93+, Fabric Loader 0.19.5+ (Fabric API 0.161.0+26.2), Java 25
 - **26.1.2**: NeoForge 26.1.2+, Fabric Loader 0.19.5+ (Fabric API 0.155.3+26.1.2), Java 25
 - **1.21.1**: NeoForge 21.1.197+, Fabric Loader 0.16.14+ (Fabric API 0.116.17+1.21.1), Java 21
 
-Исходники каждой версии — в своей ветке: `main` (1.21.1), `mc/26.1.2`, `mc/26.2`, `mc/26.3`.
+Исходники каждой версии — в своей ветке: `main` (1.21.1), `mc/26.1.2`, `mc/26.2`, `mc/26.3`, `mc/26.4`.
 
 ## Требования
 
