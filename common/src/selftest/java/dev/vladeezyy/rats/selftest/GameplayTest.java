@@ -127,6 +127,13 @@ final class GameplayTest {
     return count;
   }
 
+  /** A wild rat with empty paws: on 25 December most spawn with a tiny coin, and a rat that holds something takes no food */
+  private static Rat wildRat(ServerLevel level, BlockPos pos) {
+    Rat rat = RatsEntityRegistry.RAT.get().spawn(level, pos, EntitySpawnReason.COMMAND);
+    rat.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+    return rat;
+  }
+
   private static <T extends Entity> List<T> around(ServerLevel level, Class<T> type, BlockPos base) {
     return level.getEntitiesOfClass(type, new AABB(base).inflate(12));
   }
@@ -143,7 +150,7 @@ final class GameplayTest {
             level.setBlock(pos, Blocks.GLASS.defaultBlockState(), Block.UPDATE_CLIENTS);
           }
         }
-        Rat rat = RatsEntityRegistry.RAT.get().spawn(level, this.base, EntitySpawnReason.COMMAND);
+        Rat rat = wildRat(level, this.base);
         rat.setPlagued(false);
         // a baby rat does not move (canMove)
         rat.setBaby(false);
@@ -169,7 +176,7 @@ final class GameplayTest {
     SCENARIOS.add(new Scenario("creative cheese tames a wild rat at once", 20) {
       @Override
       boolean start(ServerLevel level) {
-        Rat rat = RatsEntityRegistry.RAT.get().spawn(level, this.base, EntitySpawnReason.COMMAND);
+        Rat rat = wildRat(level, this.base);
         rat.setPlagued(false);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(RatsItemRegistry.CREATIVE_CHEESE.get()));
         rat.mobInteract(player, InteractionHand.MAIN_HAND);
@@ -1351,7 +1358,7 @@ final class GameplayTest {
             level.setBlock(this.base.offset(x, 0, z), Blocks.WHEAT.defaultBlockState().setValue(net.minecraft.world.level.block.CropBlock.AGE, 7), Block.UPDATE_ALL);
           }
         }
-        this.rat = RatsEntityRegistry.RAT.get().spawn(level, this.base, EntitySpawnReason.COMMAND);
+        this.rat = wildRat(level, this.base);
         this.rat.setPlagued(false);
         this.rat.setBaby(false);
         this.rat.raidCooldown = 0;
@@ -1383,7 +1390,7 @@ final class GameplayTest {
       boolean start(ServerLevel level) {
         this.chest = chest(level, this.base.offset(4, 0, 0));
         this.chest.setItem(0, new ItemStack(Items.BREAD, 16));
-        this.rat = RatsEntityRegistry.RAT.get().spawn(level, this.base, EntitySpawnReason.COMMAND);
+        this.rat = wildRat(level, this.base);
         this.rat.setPlagued(false);
         this.rat.setBaby(false);
         this.rat.raidCooldown = 0;

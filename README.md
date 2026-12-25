@@ -16,7 +16,7 @@ Get the jar for your Minecraft version and loader from the [releases](https://gi
 Every version needs **[Rampart](https://github.com/Vladeezyy/rampart)** (our library with the model and animation code
 the original took from Citadel); Fabric also needs [Fabric API](https://modrinth.com/mod/fabric-api).
 
-- **26.4**: NeoForge 26.4.0.34-beta+, Fabric Loader 0.20.1+ (Fabric API 0.169.4+26.4), Java 25
+- **26.4 – 26.4.1**: NeoForge 26.4.0.34-beta+, Fabric Loader 0.20.1+ (Fabric API 0.169.4+26.4), Java 25
 - **26.3**: NeoForge 26.3.0.94+, Fabric Loader 0.19.5+ (Fabric API 0.164.0+26.3), Java 25
 - **26.2**: NeoForge 26.2.0.93+, Fabric Loader 0.19.5+ (Fabric API 0.161.0+26.2), Java 25
 - **26.1.2**: NeoForge 26.1.2+, Fabric Loader 0.19.5+ (Fabric API 0.155.3+26.1.2), Java 25
@@ -191,7 +191,7 @@ Jar для своей версии Minecraft и загрузчика — на с
 Для каждой версии нужен **[Rampart](https://github.com/Vladeezyy/rampart)** (наша библиотека с кодом моделей и
 анимаций, который оригинал брал из Citadel); на Fabric ещё [Fabric API](https://modrinth.com/mod/fabric-api).
 
-- **26.4**: NeoForge 26.4.0.34-beta+, Fabric Loader 0.20.1+ (Fabric API 0.169.4+26.4), Java 25
+- **26.4 – 26.4.1**: NeoForge 26.4.0.34-beta+, Fabric Loader 0.20.1+ (Fabric API 0.169.4+26.4), Java 25
 - **26.3**: NeoForge 26.3.0.94+, Fabric Loader 0.19.5+ (Fabric API 0.164.0+26.3), Java 25
 - **26.2**: NeoForge 26.2.0.93+, Fabric Loader 0.19.5+ (Fabric API 0.161.0+26.2), Java 25
 - **26.1.2**: NeoForge 26.1.2+, Fabric Loader 0.19.5+ (Fabric API 0.155.3+26.1.2), Java 25
